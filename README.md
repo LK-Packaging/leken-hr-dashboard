@@ -1,40 +1,46 @@
-# LEKEN HR Dashboard
+# LEKEN HR Dashboard — Role-based access
 
-React + Vite dashboard deployed as a Cloudflare Worker with static assets.
+## Stack
+- React + Vite
+- Cloudflare Worker + Static Assets
+- Cloudflare Access identity header for authentication
 
-## Requirements
-- Node.js 20 or newer
-- npm
-- Cloudflare account with Workers deploy permission
-
-## Local development
+## Build and deploy
 ```bash
 npm install
-npm run dev
-```
-
-## Build
-```bash
 npm run build
-```
-The generated website is in `dist/`.
-
-## Deploy to Cloudflare Workers
-Authenticate Wrangler once:
-```bash
-npx wrangler login
-```
-Then deploy:
-```bash
-npm run deploy
+npx wrangler deploy
 ```
 
-## Cloudflare Workers Builds settings
-- Root directory: `/`
+Cloudflare Worker settings:
 - Build command: `npm run build`
+- Build output directory: `dist`
 - Deploy command: `npx wrangler deploy`
+- Root directory: `/`
 
-`wrangler.toml` configures the Worker to serve the generated `dist` directory.
+## Required security setup
+1. Create a Cloudflare Access Self-hosted application covering the exact hostname used by the dashboard. Protect every path (`/*`).
+2. Do not leave an unprotected `workers.dev` hostname reachable if Access only protects a custom domain. Either protect that hostname too or disable the workers.dev subdomain and use the protected custom hostname.
+3. In Worker > Settings > Variables and Secrets, add comma-separated email lists. Use lowercase email addresses:
+   - `SUPER_ADMIN_EMAILS`
+   - `EXECUTIVE_EMAILS`
+   - `HR_MANAGER_EMAILS`
+   - `RECRUITER_EMAILS`
+   - `INTERVIEWER_EMAILS`
+   - `VIEWER_EMAILS`
+4. Deploy again after setting variables.
+5. Assign each email to exactly one role. The Worker resolves the first matching role in this order: Super Admin, Executive, HR Manager, Recruiter, Interviewer, Viewer.
 
-## Important privacy note
-The included candidate records are anonymized starter/demo records. Do not add real applicant contact details, resumes, or private notes to a publicly accessible deployment. Restrict the Worker using Cloudflare Access before adding real applicant data. HR notes and status edits in this starter version are stored in the current browser's localStorage only; they do not sync between HR users.
+## Roles
+- Super Admin: all pages and permissions.
+- Executive: dashboard, candidate list, CSV export, user/role overview.
+- HR Manager: dashboard, candidates, edit candidate status/notes, user/role overview.
+- Recruiter: dashboard, candidates, edit candidate status/notes.
+- Interviewer: dashboard and read-only candidate access.
+- Viewer: dashboard and read-only candidate access.
+
+## Important limitations before real applicant data
+- The Worker checks the Cloudflare Access email header and rejects unknown emails. This is only secure when Cloudflare Access protects **every hostname** reaching the Worker. A directly reachable unprotected workers.dev hostname could bypass Access; protect it or disable it.
+- The role page is a read-only overview. Role assignments are configured by Super Admin in Worker environment variables, not edited in the browser.
+- Candidate data is demo data. Candidate edits are currently stored in browser LocalStorage and do not synchronize between HR users. For shared production use, implement Cloudflare D1 and authenticated API endpoints with per-request permission checks before importing real candidate data.
+- Do not commit resumes, phone numbers, emails, or other applicant personal data into a public repository or static assets.
