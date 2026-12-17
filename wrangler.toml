@@ -1,15 +1,14 @@
 name = "leken-hr-management"
 main = "src/index.js"
-compatibility_date = "2026-12-17"
+compatibility_date = "2025-09-01"
 workers_dev = true
 
+# ไม่ต้องใส่ database_id: Wrangler 4.45+ จะสร้างฐานข้อมูล D1 ให้เองตอน deploy ครั้งแรก
+# (ตาราง + ข้อมูลตั้งต้นจะถูกสร้างอัตโนมัติโดย src/index.js เมื่อเปิดใช้งานครั้งแรก)
 [[d1_databases]]
 binding = "DB"
-database_name = "leken-hr-db"
-database_id = "PASTE_D1_DATABASE_ID_HERE"
-migrations_dir = "migrations"
 
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = true

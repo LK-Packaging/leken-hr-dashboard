@@ -8,13 +8,10 @@
     "dev": "wrangler dev",
     "dev:remote": "wrangler dev --remote",
     "deploy": "wrangler deploy",
-    "db:create": "wrangler d1 create leken-hr-db",
-    "db:migrate:local": "wrangler d1 migrations apply leken-hr-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply leken-hr-db --remote",
-    "db:export": "wrangler d1 export leken-hr-db --remote --output=./backup-leken-hr.sql",
+    "db:export": "wrangler d1 export DB --remote --output=./backup-leken-hr.sql",
     "build": "node --check src/index.js && node --check public/app.js"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.45.0"
   }
 }

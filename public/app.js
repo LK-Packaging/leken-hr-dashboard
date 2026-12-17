@@ -40,12 +40,11 @@ async function init() {
     if (cached) {
       try { state.candidates = JSON.parse(cached); } catch { state.candidates = []; }
     } else {
-      try { state.candidates = await fetch('/seed-data.json').then(r => r.json()); saveLocal(); }
-      catch { state.candidates = []; }
+      state.candidates = [];
     }
     setConnection(false);
     $('privacyAlert').classList.remove('dismissed');
-    showToast('ยังไม่เชื่อมต่อ Cloudflare D1: ข้อมูลจะเก็บในเบราว์เซอร์นี้เท่านั้น', true);
+    showToast('เชื่อมต่อฐานข้อมูลไม่ได้: ข้อมูลจะเก็บในเบราว์เซอร์นี้เท่านั้น (ลองรีเฟรชหน้า)', true);
   }
   renderAll();
 }

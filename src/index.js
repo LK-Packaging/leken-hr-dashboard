@@ -1,3 +1,43 @@
+import SEED from './seed-data.json';
+
+// สร้างตารางอัตโนมัติเมื่อเปิดใช้งานครั้งแรก (ไม่ต้องรัน migration เอง) — ทุกคำสั่งรันซ้ำได้อย่างปลอดภัย
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS candidates (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    nickname TEXT DEFAULT '',
+    role TEXT NOT NULL DEFAULT 'Junior Graphic Designer',
+    email TEXT DEFAULT '',
+    phone TEXT DEFAULT '',
+    salary_expected TEXT DEFAULT '',
+    salary_note TEXT DEFAULT '',
+    education TEXT DEFAULT '',
+    headline TEXT DEFAULT '',
+    strengths_json TEXT NOT NULL DEFAULT '[]',
+    skills_json TEXT NOT NULL DEFAULT '[]',
+    summary TEXT DEFAULT '',
+    experience_json TEXT NOT NULL DEFAULT '[]',
+    links_json TEXT NOT NULL DEFAULT '[]',
+    hr_reason TEXT DEFAULT '',
+    review_points_json TEXT NOT NULL DEFAULT '[]',
+    interview_questions_json TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'รอตรวจผลงาน',
+    priority INTEGER NOT NULL DEFAULT 99,
+    evaluation_json TEXT NOT NULL DEFAULT '{}',
+    interview_date TEXT DEFAULT '',
+    interview_notes TEXT DEFAULT '',
+    test_notes TEXT DEFAULT '',
+    hr_notes TEXT DEFAULT '',
+    source_url TEXT DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  'CREATE INDEX IF NOT EXISTS idx_candidates_status ON candidates(status)',
+  'CREATE INDEX IF NOT EXISTS idx_candidates_priority ON candidates(priority)',
+  'CREATE INDEX IF NOT EXISTS idx_candidates_name ON candidates(name)',
+  'CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)'
+];
+
 const JSON_COLUMNS = {
   strengths: 'strengths_json',
   skills: 'skills_json',
@@ -56,33 +96,67 @@ function normalizeCandidate(raw, forcedId = '') {
   }
   return candidate;
 }
-async function saveCandidate(db, raw, forcedId = '') {
+const COLUMNS = [
+  'id','name','nickname','role','email','phone','salary_expected','salary_note','education','headline',
+  'strengths_json','skills_json','summary','experience_json','links_json','hr_reason','review_points_json',
+  'interview_questions_json','status','priority','evaluation_json','interview_date','interview_notes',
+  'test_notes','hr_notes','source_url'
+];
+function buildUpsert(db, raw, forcedId = '', { ignoreExisting = false } = {}) {
   const c = normalizeCandidate(raw, forcedId);
-  const columns = [
-    'id','name','nickname','role','email','phone','salary_expected','salary_note','education','headline',
-    'strengths_json','skills_json','summary','experience_json','links_json','hr_reason','review_points_json',
-    'interview_questions_json','status','priority','evaluation_json','interview_date','interview_notes',
-    'test_notes','hr_notes','source_url'
-  ];
   const values = [
     c.id,c.name,c.nickname,c.role,c.email,c.phone,c.salary_expected,c.salary_note,c.education,c.headline,
     JSON.stringify(c.strengths),JSON.stringify(c.skills),c.summary,JSON.stringify(c.experience),JSON.stringify(c.links),
     c.hr_reason,JSON.stringify(c.review_points),JSON.stringify(c.interview_questions),c.status,c.priority,
     JSON.stringify(c.evaluation),c.interview_date,c.interview_notes,c.test_notes,c.hr_notes,c.source_url
   ];
-  const updates = columns.slice(1).map(col => `${col}=excluded.${col}`).join(', ');
-  const sql = `INSERT INTO candidates (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})
+  const placeholders = COLUMNS.map(() => '?').join(', ');
+  if (ignoreExisting) {
+    return { id: c.id, stmt: db.prepare(`INSERT OR IGNORE INTO candidates (${COLUMNS.join(', ')}) VALUES (${placeholders})`).bind(...values) };
+  }
+  const updates = COLUMNS.slice(1).map(col => `${col}=excluded.${col}`).join(', ');
+  const sql = `INSERT INTO candidates (${COLUMNS.join(', ')}) VALUES (${placeholders})
     ON CONFLICT(id) DO UPDATE SET ${updates}, updated_at=CURRENT_TIMESTAMP`;
-  await db.prepare(sql).bind(...values).run();
-  const row = await db.prepare('SELECT * FROM candidates WHERE id=?').bind(c.id).first();
+  return { id: c.id, stmt: db.prepare(sql).bind(...values) };
+}
+async function saveCandidate(db, raw, forcedId = '') {
+  const { id, stmt } = buildUpsert(db, raw, forcedId);
+  await stmt.run();
+  const row = await db.prepare('SELECT * FROM candidates WHERE id=?').bind(id).first();
   return fromRow(row);
 }
+async function nextCandidateId(db) {
+  const { results = [] } = await db.prepare('SELECT id FROM candidates').all();
+  const max = results.reduce((m, r) => Math.max(m, Number(String(r.id).match(/\d+/)?.[0] || 0)), 0);
+  return `C${String(max + 1).padStart(3, '0')}`;
+}
+
+// เตรียมฐานข้อมูลครั้งแรก: สร้างตาราง + ใส่ผู้สมัครตั้งต้น 8 ราย (ทำครั้งเดียว ไม่ทับข้อมูลเดิม)
+let readyPromise = null;
+function ensureReady(env) {
+  if (!readyPromise) {
+    readyPromise = initDatabase(env.DB).catch(error => { readyPromise = null; throw error; });
+  }
+  return readyPromise;
+}
+async function initDatabase(db) {
+  await db.batch(SCHEMA.map(sql => db.prepare(sql)));
+  const seeded = await db.prepare("SELECT value FROM app_meta WHERE key='seeded'").first();
+  if (seeded) return;
+  const row = await db.prepare('SELECT COUNT(*) AS total FROM candidates').first();
+  if (Number(row?.total || 0) === 0 && Array.isArray(SEED) && SEED.length) {
+    await db.batch(SEED.map(item => buildUpsert(db, item, '', { ignoreExisting: true }).stmt));
+  }
+  await db.prepare("INSERT OR IGNORE INTO app_meta (key, value) VALUES ('seeded', '1')").run();
+}
+
 function allowedIp(request, env) {
+  const raw = env.ALLOWED_IPS;
+  // ใช้งานได้ทันทีโดยไม่ต้องตั้งค่า: ถ้าไม่ได้ตั้ง ALLOWED_IPS จะเปิดให้ทุกคนที่มี URL เข้าได้
+  // ถ้าต้องการจำกัด IP ให้ตั้ง secret ALLOWED_IPS (คั่นหลาย IP ด้วยจุลภาค) แล้วระบบจะบังคับใช้ทั้งหน้าเว็บและ API
+  if (!raw || !String(raw).trim()) return true;
   const host = new URL(request.url).hostname;
   if (['localhost', '127.0.0.1', '::1'].includes(host)) return true;
-  const raw = env.ALLOWED_IPS;
-  // Production is closed by default: configure ALLOWED_IPS before deployment.
-  if (!raw || !String(raw).trim()) return false;
   const allowed = String(raw).split(',').map(s => s.trim()).filter(Boolean);
   const ip = request.headers.get('CF-Connecting-IP') || '';
   return Boolean(ip && allowed.includes(ip));
@@ -94,6 +168,7 @@ function sameOrigin(request) {
 }
 async function handleApi(request, env) {
   if (!env.DB) return json({ error: 'ยังไม่ได้เชื่อมต่อ Cloudflare D1 กรุณาตั้งค่า database_id และ binding DB ตาม README' }, 503);
+  await ensureReady(env);
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/$/, '');
   const method = request.method.toUpperCase();
@@ -112,15 +187,20 @@ async function handleApi(request, env) {
   }
   if (method === 'POST' && path === '/api/candidates') {
     const body = await request.json();
-    return json(await saveCandidate(env.DB, body), 201);
+    // กันรหัสซ้ำเมื่อ HR สองคนเพิ่มผู้สมัครพร้อมกัน: ถ้ารหัสถูกใช้แล้วให้ออกรหัสใหม่ ไม่เขียนทับของเดิม
+    let id = String(body?.id ?? '').trim();
+    if (id && await env.DB.prepare('SELECT 1 AS x FROM candidates WHERE id=?').bind(id).first()) id = '';
+    if (!id) id = await nextCandidateId(env.DB);
+    return json(await saveCandidate(env.DB, body, id), 201);
   }
   if (method === 'POST' && path === '/api/import') {
     const body = await request.json();
     const items = Array.isArray(body?.candidates) ? body.candidates : [];
     if (!items.length || items.length > 200) return json({ error: 'ไฟล์สำรองต้องมีข้อมูลผู้สมัคร 1–200 รายการ' }, 400);
-    const saved = [];
-    for (const item of items) saved.push(await saveCandidate(env.DB, item));
-    return json({ imported: saved.length, candidates: saved });
+    // ตรวจทุกรายการก่อน แล้วบันทึกเป็นชุด (batch) เพื่อไม่ให้เกินจำนวนคำสั่งต่อคำขอของ Cloudflare
+    const statements = items.map(item => buildUpsert(env.DB, item).stmt);
+    for (let i = 0; i < statements.length; i += 25) await env.DB.batch(statements.slice(i, i + 25));
+    return json({ imported: statements.length });
   }
   const match = path.match(/^\/api\/candidates\/([^/]+)$/);
   if (match) {
@@ -137,18 +217,26 @@ async function handleApi(request, env) {
   return json({ error: 'ไม่พบ API ที่ร้องขอ' }, 404);
 }
 
+function withHeaders(response) {
+  const res = new Response(response.body, response);
+  res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  res.headers.set('X-Content-Type-Options', 'nosniff');
+  res.headers.set('Referrer-Policy', 'no-referrer');
+  return res;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!allowedIp(request, env)) return json({ error: 'ระบบปิดการเข้าถึงไว้ก่อน กรุณาตั้งค่า ALLOWED_IPS เป็น Public IP ของเครือข่าย HR ที่ได้รับอนุญาตก่อนใช้งาน' }, 403);
+    if (!allowedIp(request, env)) return withHeaders(json({ error: 'IP นี้ไม่ได้รับอนุญาตให้เข้าถึงระบบ (ตั้งค่าไว้ที่ ALLOWED_IPS)' }, 403));
     if (url.pathname.startsWith('/api/')) {
       if (request.method === 'POST' || request.method === 'PUT') {
         const length = Number(request.headers.get('content-length') || 0);
-        if (length > 1_000_000) return json({ error: 'ข้อมูลมีขนาดใหญ่เกินไป' }, 413);
+        if (length > 1_000_000) return withHeaders(json({ error: 'ข้อมูลมีขนาดใหญ่เกินไป' }, 413));
       }
-      try { return await handleApi(request, env); }
-      catch (error) { return json({ error: error?.message || 'เกิดข้อผิดพลาดในระบบ' }, 400); }
+      try { return withHeaders(await handleApi(request, env)); }
+      catch (error) { return withHeaders(json({ error: error?.message || 'เกิดข้อผิดพลาดในระบบ' }, 400)); }
     }
-    return env.ASSETS.fetch(request);
+    return withHeaders(await env.ASSETS.fetch(request));
   }
 };
