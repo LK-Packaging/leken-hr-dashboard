@@ -1,14 +1,77 @@
 <!doctype html>
 <html lang="th">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex,nofollow" />
-    <meta name="description" content="LEKEN HR internal applicant review dashboard" />
-    <title>LEKEN HR — Internal Applicant Review</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
-</html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3ff">
+<title>LEKEN HR | Applicant Management</title>
+<style>
+:root{--bg:#f7f8fc;--ink:#25263a;--muted:#74778d;--line:#e8e9f1;--purple:#7565c9;--lav:#eeeaff;--mint:#e4f6ef;--peach:#fff0e7;--blue:#e9f3ff;--white:#fff;--shadow:0 8px 28px #34345a0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans Thai",system-ui,-apple-system,sans-serif;font-size:16px}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;font-weight:700}
+.app{display:grid;grid-template-columns:78px 1fr;min-height:100vh}.side{background:#fff;border-right:1px solid var(--line);padding:18px 12px;display:flex;align-items:center;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
+.logo{width:48px;height:48px;border-radius:16px;background:var(--lav);color:var(--purple);display:grid;place-items:center;font-weight:900;font-size:20px;margin-bottom:14px}
+.nav{width:48px;height:48px;background:transparent;color:#77768d;font-size:20px}.nav.active,.nav:hover{background:var(--lav);color:var(--purple)}
+main{padding:30px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px}.eyebrow{color:var(--purple);font-weight:800;font-size:13px;letter-spacing:.08em}h1{font-size:clamp(28px,3vw,38px);margin:5px 0 4px}h2{font-size:22px;margin:0 0 15px}.sub{color:var(--muted);font-size:15px}.primary{background:var(--purple);color:#fff}.soft{background:var(--lav);color:var(--purple)}.danger{background:#fff0f0;color:#b34d58}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:25px}.stat,.panel,.person{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.stat{padding:20px}.stat .label{color:var(--muted);font-size:15px;font-weight:650}.stat strong{display:block;font-size:34px;margin-top:7px}.stat:nth-child(1){background:var(--lav)}.stat:nth-child(2){background:var(--mint)}.stat:nth-child(3){background:var(--peach)}.stat:nth-child(4){background:var(--blue)}
+.panel{padding:22px;margin-bottom:20px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input{flex:1;min-width:220px}.field,input,select,textarea{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff;color:var(--ink);width:100%}textarea{min-height:88px;resize:vertical}.toolbar select{width:auto;min-width:170px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.person{padding:20px;transition:.15s}.person:hover{transform:translateY(-2px);box-shadow:0 12px 30px #34345a14}.person-head{display:flex;justify-content:space-between;gap:10px}.avatar{width:48px;height:48px;border-radius:15px;background:var(--lav);color:var(--purple);display:grid;place-items:center;font-weight:900;font-size:19px;flex:none}.name{font-size:22px;font-weight:850;line-height:1.35}.role{color:var(--muted);margin-top:3px}.pill{display:inline-flex;background:#f1f1f6;border-radius:99px;padding:6px 10px;font-size:13px;font-weight:750;white-space:nowrap}.pill.green{background:var(--mint);color:#287a5b}.pill.orange{background:var(--peach);color:#a35b32}.pill.purple{background:var(--lav);color:var(--purple)}
+.highlights{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}.tag{background:#f5f5fa;padding:7px 10px;border-radius:9px;font-size:14px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.actions button{font-size:14px;padding:9px 12px}.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}.empty{text-align:center;color:var(--muted);padding:36px 15px}.hidden{display:none!important}.modal{position:fixed;inset:0;background:#19192d77;display:grid;place-items:center;padding:18px;z-index:5}.dialog{background:#fff;border-radius:22px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:24px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.formgrid .wide{grid-column:1/-1}.fieldlabel{display:block;font-size:14px;font-weight:750;margin:0 0 6px}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.linkrow{display:flex;gap:8px;align-items:center;margin:8px 0}.linkrow input{min-width:0}.note{background:#fff8e8;border:1px solid #f4e4b7;padding:13px 15px;border-radius:14px;color:#725b2a;font-size:14px;line-height:1.6}.small{font-size:13px;color:var(--muted)}.footer{padding:18px 4px;color:var(--muted);font-size:13px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}main{padding:20px}.top{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.app{grid-template-columns:56px 1fr}.side{padding:12px 5px}.logo,.nav{width:42px;height:42px}.cards{gap:9px}.stat{padding:14px}.stat strong{font-size:28px}.stat .label{font-size:13px}.panel{padding:15px}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.name{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" aria-label="เมนู"><div class="logo">L</div>
+<button class="nav active" title="Dashboard" onclick="showView('dashboard',this)">⌂</button>
+<button class="nav" title="ผู้สมัคร" onclick="showView('applicants',this)">♙</button>
+<button class="nav" title="ข้อมูลและสำรอง" onclick="showView('backup',this)">▤</button>
+</aside>
+<main>
+<header class="top"><div><div class="eyebrow">LEKEN PACKAGING · HUMAN RESOURCES</div><h1 id="pageTitle">ภาพรวมการสรรหา</h1><div class="sub">ระบบจัดการผู้สมัครงาน ใช้งานง่ายและบันทึกข้อมูลในเบราว์เซอร์นี้</div></div><button class="primary" onclick="openForm()">＋ เพิ่มผู้สมัคร</button></header>
+<section id="dashboard">
+<div class="cards">
+<div class="stat"><div class="label">ผู้สมัครทั้งหมด</div><strong id="total">0</strong></div>
+<div class="stat"><div class="label">รอตรวจผลงาน</div><strong id="review">0</strong></div>
+<div class="stat"><div class="label">นัดสัมภาษณ์</div><strong id="interview">0</strong></div>
+<div class="stat"><div class="label">ผ่านการคัดเลือก</div><strong id="selected">0</strong></div>
+</div>
+<div class="panel"><h2>ผู้สมัครล่าสุด</h2><div id="recent" class="grid"></div></div>
+<div class="note">ข้อมูลจะถูกบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้เท่านั้น หากเปิดเว็บไซต์จากเครื่องอื่นจะไม่เห็นข้อมูลชุดเดียวกัน โปรดส่งออกไฟล์สำรองเป็นประจำ และอย่าใส่ข้อมูลส่วนบุคคลใน repository สาธารณะ</div>
+</section>
+<section id="applicants" class="hidden"><div class="panel"><div class="toolbar"><input id="search" placeholder="ค้นหาชื่อ ตำแหน่ง หรือทักษะ..." oninput="render()"><select id="filter" onchange="render()"><option value="">ทุกสถานะ</option><option>รอตรวจผลงาน</option><option>นัดสัมภาษณ์</option><option>ทดสอบงาน</option><option>ผ่านการคัดเลือก</option><option>ไม่ผ่าน</option></select></div><div id="people" class="grid"></div></div></section>
+<section id="backup" class="hidden"><div class="panel"><h2>สำรองและย้ายข้อมูล</h2><p class="sub">ส่งออกข้อมูลเป็น JSON เพื่อสำรอง หรือเปิดไฟล์ JSON ที่เคยสำรองไว้</p><div class="actions"><button class="primary" onclick="exportData()">ดาวน์โหลดไฟล์สำรอง JSON</button><button class="soft" onclick="document.getElementById('importFile').click()">นำเข้าไฟล์สำรอง</button><button class="outline" onclick="exportCSV()">ส่งออกรายชื่อ CSV</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h2>ข้อจำกัดของ GitHub Pages</h2><p>GitHub Pages เป็นเว็บโฮสติ้งแบบ Static ไม่มีฐานข้อมูลส่วนกลางในตัว ข้อมูลที่เพิ่มหรือแก้ไขในหน้านี้จึงเก็บใน Local Storage ของเบราว์เซอร์ ไม่ซิงก์ระหว่างผู้ใช้หรืออุปกรณ์</p><div class="note">หากต้องการให้ HR หลายคนใช้ฐานข้อมูลเดียวกัน ต้องเพิ่มบริการฐานข้อมูลและระบบควบคุมสิทธิ์ในภายหลัง แม้จะไม่ทำหน้า Login ก็ตาม การเปิดเผยข้อมูลผู้สมัครบนเว็บสาธารณะมีความเสี่ยง</div></div></section>
+<div class="footer">LEKEN HR · GitHub Pages ready · ไม่ต้องติดตั้งแพ็กเกจหรือ Build</div>
+</main></div>
+<div id="modal" class="modal hidden"><div class="dialog"><div class="person-head"><div><div class="eyebrow">APPLICANT PROFILE</div><h2 id="modalTitle">เพิ่มผู้สมัคร</h2></div><button class="outline" onclick="closeForm()">✕</button></div>
+<form id="candidateForm" onsubmit="saveCandidate(event)"><input type="hidden" id="id">
+<div class="formgrid">
+<div><label class="fieldlabel">ชื่อผู้สมัคร *</label><input id="name" required placeholder="ชื่อ-นามสกุล"></div>
+<div><label class="fieldlabel">ตำแหน่งที่สมัคร</label><input id="role" placeholder="เช่น Junior Graphic Designer"></div>
+<div><label class="fieldlabel">สถานะ</label><select id="status"><option>รอตรวจผลงาน</option><option>นัดสัมภาษณ์</option><option>ทดสอบงาน</option><option>ผ่านการคัดเลือก</option><option>ไม่ผ่าน</option></select></div>
+<div><label class="fieldlabel">คะแนนประเมิน (1–5)</label><input id="score" type="number" min="1" max="5" step="0.5" placeholder="ยังไม่ประเมิน"></div>
+<div class="wide"><label class="fieldlabel">ทักษะเด่น</label><input id="skills" placeholder="Illustrator, Photoshop, Motion Graphic"></div>
+<div class="wide"><label class="fieldlabel">ประสบการณ์และผลงานที่ทำ</label><textarea id="experience" placeholder="ระบุบริษัท ระยะเวลา และหน้าที่จริง"></textarea></div>
+<div><label class="fieldlabel">เงินเดือนที่คาดหวัง (บาท)</label><input id="salary" type="number" min="0" placeholder="ไม่บังคับ"></div>
+<div><label class="fieldlabel">วันที่สัมภาษณ์</label><input id="date" type="date"></div>
+<div class="wide"><label class="fieldlabel">หมายเหตุ HR / สิ่งที่ควรถาม</label><textarea id="notes" placeholder="จุดแข็ง สิ่งที่ต้องตรวจสอบ และคำถามสัมภาษณ์"></textarea></div>
+<div class="wide"><label class="fieldlabel">ลิงก์ Portfolio / Resume / Showreel (ใส่ URL เต็ม แยกบรรทัด)</label><textarea id="links" placeholder="https://..."></textarea></div>
+</div><div class="form-actions"><button type="button" class="outline" onclick="closeForm()">ยกเลิก</button><button class="primary" type="submit">บันทึกข้อมูล</button></div></form></div></div>
+<script>
+const KEY='leken_hr_applicants_v1';
+let applicants=JSON.parse(localStorage.getItem(KEY)||'[]');
+function persist(){localStorage.setItem(KEY,JSON.stringify(applicants));render();}
+function showView(id,btn){['dashboard','applicants','backup'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('pageTitle').textContent={dashboard:'ภาพรวมการสรรหา',applicants:'จัดการผู้สมัคร',backup:'สำรองและย้ายข้อมูล'}[id];if(id==='applicants')render();}
+function initials(s){return (s||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function card(p){let urls=(p.links||'').split(/\n/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));return `<article class="person"><div class="person-head"><div style="display:flex;gap:12px"><div class="avatar">${esc(initials(p.name))}</div><div><div class="name">${esc(p.name)}</div><div class="role">${esc(p.role||'ไม่ระบุตำแหน่ง')}</div></div></div><span class="pill ${p.status==='ผ่านการคัดเลือก'?'green':p.status==='นัดสัมภาษณ์'?'purple':''}">${esc(p.status)}</span></div>${p.skills?`<div class="highlights">${p.skills.split(',').map(s=>`<span class="tag">${esc(s.trim())}</span>`).join('')}</div>`:''}${p.experience?`<p>${esc(p.experience).slice(0,210)}${p.experience.length>210?'…':''}</p>`:''}<div class="actions">${urls.map((u,i)=>`<button class="soft" onclick="window.open('${esc(u)}','_blank','noopener')">${i===0?'ดู Portfolio':i===1?'ดู Resume':'เปิดลิงก์ '+(i+1)}</button>`).join('')}<button class="outline" onclick="editCandidate('${p.id}')">แก้ไข</button><button class="outline" onclick="deleteCandidate('${p.id}')">ลบ</button></div><div class="small" style="margin-top:12px">คะแนน: ${p.score?esc(p.score)+'/5':'ยังไม่ประเมิน'} ${p.date?' · สัมภาษณ์ '+esc(p.date):''}</div></article>`}
+function render(){document.getElementById('total').textContent=applicants.length;document.getElementById('review').textContent=applicants.filter(p=>p.status==='รอตรวจผลงาน').length;document.getElementById('interview').textContent=applicants.filter(p=>p.status==='นัดสัมภาษณ์').length;document.getElementById('selected').textContent=applicants.filter(p=>p.status==='ผ่านการคัดเลือก').length;document.getElementById('recent').innerHTML=applicants.slice(0,4).map(card).join('')||'<div class="empty">ยังไม่มีข้อมูลผู้สมัคร<br>กด “เพิ่มผู้สมัคร” เพื่อเริ่มต้น</div>';let q=(document.getElementById('search')?.value||'').toLowerCase(),f=document.getElementById('filter')?.value||'';let rows=applicants.filter(p=>(!f||p.status===f)&&[p.name,p.role,p.skills,p.experience].join(' ').toLowerCase().includes(q));document.getElementById('people').innerHTML=rows.map(card).join('')||'<div class="empty">ไม่พบผู้สมัคร</div>';}
+function openForm(p){document.getElementById('candidateForm').reset();document.getElementById('id').value=p?.id||'';document.getElementById('modalTitle').textContent=p?'แก้ไขข้อมูลผู้สมัคร':'เพิ่มผู้สมัคร';['name','role','status','score','skills','experience','salary','date','notes','links'].forEach(k=>document.getElementById(k).value=p?.[k]??(k==='status'?'รอตรวจผลงาน':''));document.getElementById('modal').classList.remove('hidden');}
+function closeForm(){document.getElementById('modal').classList.add('hidden')}
+function saveCandidate(e){e.preventDefault();let id=document.getElementById('id').value||crypto.randomUUID();let p={id};['name','role','status','score','skills','experience','salary','date','notes','links'].forEach(k=>p[k]=document.getElementById(k).value.trim());let i=applicants.findIndex(x=>x.id===id);if(i>=0)applicants[i]=p;else applicants.unshift(p);persist();closeForm();}
+function editCandidate(id){let p=applicants.find(x=>x.id===id);if(p)openForm(p)}
+function deleteCandidate(id){let p=applicants.find(x=>x.id===id);if(p&&confirm('ต้องการลบข้อมูล '+p.name+' ใช่หรือไม่?')){applicants=applicants.filter(x=>x.id!==id);persist()}}
+function exportData(){download('leken-hr-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(applicants,null,2),'application/json')}
+function exportCSV(){let cols=['name','role','status','score','skills','experience','salary','date','notes','links'];let csv=[cols.join(','),...applicants.map(p=>cols.map(k=>'"'+String(p[k]||'').replace(/"/g,'""')+'"').join(','))].join('\r\n');download('leken-hr-applicants.csv','\ufeff'+csv,'text/csv;charset=utf-8')}
+function download(n,c,t){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([c],{type:t}));a.href=u;a.download=n;a.click();URL.revokeObjectURL(u)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x))throw Error();if(confirm('นำเข้าข้อมูล '+x.length+' รายการ และแทนที่ข้อมูลปัจจุบัน?')){applicants=x.map(p=>({...p,id:p.id||crypto.randomUUID()}));persist();alert('นำเข้าข้อมูลสำเร็จ')}}catch{alert('ไฟล์ไม่ถูกต้อง')}e.target.value=''};r.readAsText(f)}
+render();
+</script></body></html>
