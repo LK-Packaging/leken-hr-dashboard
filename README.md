@@ -1,41 +1,40 @@
-# LEKEN HR Dashboard — People First Demo
+# LEKEN HR Dashboard — Internal Applicant Review
 
-A Vite + React demo for LEKEN PACKAGING. The landing page prioritizes applicant profiles and evidence-based strengths rather than navigation menus. The left navigation is icon-only and the visual theme uses soft pastel colors.
+ชุดนี้รวบรวมใบสมัคร Junior Graphic Designer จาก Gmail ตามหัวข้อที่ค้นหา ได้ **9 อีเมล จากผู้สมัคร 8 คน** (ผู้สมัคร C008 ส่งอีเมลซ้ำ 2 ฉบับ จึงรวมไว้ในโปรไฟล์เดียว)
 
-## What is included
+## ข้อมูลที่รวบรวม
+- ชื่อจริง/ชื่อภาษาอังกฤษตามที่ผู้สมัครระบุในอีเมลหรือเอกสาร
+- โทรศัพท์ อีเมล และ LINE ID เฉพาะรายการที่พบในใบสมัคร/Resume/Portfolio
+- เงินเดือนที่คาดหวังและความพร้อมเริ่มงาน เฉพาะที่มีการระบุ
+- ประวัติการทำงานและหน้าที่ โดยแยกฝึกงาน/สัญญาจ้าง/จ้างเหมาบริการเมื่อเอกสารระบุ
+- ลิงก์ Resume, Portfolio, Showreel, YouTube, TikTok, Facebook และ Google Drive/Canva/Wix ตามที่ผู้สมัครส่งมา
+- ลิงก์อีเมลต้นฉบับ Gmail สำหรับเปิดไฟล์แนบ PDF ที่ส่งมาพร้อมอีเมล
 
-- Dashboard metrics at the top, followed by ranked applicant cards.
-- Applicant ranking based on documented skills, task variety, work experience, and portfolio evidence. University names and grades are explicitly excluded from ranking.
-- Profile details explain why each candidate is interesting, where their strengths may fit LEKEN, and what should be verified in an interview or skills test.
-- Work history is separated by employer, period, duration, employment type, and actual tasks. Internships and contracts are labelled separately from regular employment.
-- Residence is shown only at neighborhood/district level where the résumé supports it. Google Maps links open directions to LEKEN PACKAGING for a live route estimate. The origin is an approximate neighborhood, not the candidate's exact home address.
-- Applicant display names are aliases. Direct email addresses, phone numbers, exact house numbers, and original résumé/portfolio URLs are intentionally excluded.
-- CSV export and browser-only status/note demo controls are included.
+## ข้อควรระวังด้านความเป็นส่วนตัว — อ่านก่อนใช้งาน
+**นี่คือชุดข้อมูลส่วนบุคคลจริง ใช้สำหรับเจ้าหน้าที่ HR ของ LEKEN เท่านั้น** มีชื่อจริง เบอร์โทรศัพท์ อีเมล ข้อมูลการทำงาน และลิงก์เอกสารของผู้สมัคร
 
-## Run locally
+- เว็บไซต์เป็น Vite/React แบบ static และข้อมูลผู้สมัครถูกส่งไปอยู่ในไฟล์ JavaScript ที่ browser อ่านได้
+- ยังไม่มีระบบ Login, ฐานข้อมูลส่วนตัว หรือการตรวจสอบสิทธิ์ฝั่งเซิร์ฟเวอร์
+- **ห้าม deploy ZIP นี้ ไปยัง Cloudflare URL สาธารณะ หรือ push ไปยัง GitHub repository ที่เปิดเป็น Public**
+- การซ่อนเมนูหรือทำรหัสผ่านในหน้าเว็บฝั่ง browser ไม่ใช่การรักษาความปลอดภัย
+- ก่อนเปิดใช้งานออนไลน์ ต้องติดตั้งการยืนยันตัวตน/ควบคุมการเข้าถึงที่ป้องกันทั้งเว็บไซต์ (เช่น Cloudflare Access ที่ตั้งค่าอย่างถูกต้อง) หรือพัฒนาระบบ Login และ authorization ที่ฝั่ง server ก่อน
+- ลิงก์ Gmail ต้นฉบับจะเปิดได้เฉพาะผู้ใช้ที่มีสิทธิ์เข้า mailbox ของ LEKEN; ลิงก์ Drive/Canva/Portfolio ขึ้นกับสิทธิ์แชร์ที่เจ้าของเอกสารกำหนด
+- ข้อมูลที่ไม่ได้ปรากฏในอีเมลหรือไฟล์แนบจะไม่ถูกเติมขึ้นเอง; ที่อยู่แสดงเป็นพื้นที่ระดับย่าน/เขต ไม่แสดงเลขที่บ้าน
 
-```bash
-npm install
-npm run dev
-```
+## เปิดดูในเครื่องแบบส่วนตัว
+1. แตกไฟล์ ZIP ลงในเครื่องที่ได้รับอนุญาตของ LEKEN
+2. เปิด Terminal ในโฟลเดอร์โปรเจกต์
+3. ติดตั้งแพ็กเกจด้วย `npm install`
+4. เปิดดูด้วย `npm run dev`
+5. ใช้ URL local ที่ Vite แจ้งขึ้น (โดยปกติ `http://localhost:5173`) และอย่าเปิด port ให้เข้าถึงจากอินเทอร์เน็ต
 
-## Build
-
-```bash
-npm run build
-```
-
-## Cloudflare Worker deployment
-
+## Cloudflare Build Settings (สำหรับภายหลัง เมื่อมีการป้องกันการเข้าถึงแล้ว)
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 - Root directory: `/`
-- Vite output directory: `dist`
+- Assets directory: `./dist`
 
-The included `wrangler.toml` serves the built `dist` assets as a single-page app.
+**อย่ากด Deploy ด้วยข้อมูลจริงจนกว่าการป้องกันการเข้าถึงจะพร้อมและได้ทดสอบจากผู้ใช้ที่ไม่มีสิทธิ์แล้ว**
 
-## Important limitations and privacy note
-
-This is an unauthenticated public preview. Role switching only simulates role-specific views in the browser; it is not server-side authorization. Status changes and notes are temporary and are not saved to a database. The ranking is a preliminary evidence summary, not a hiring decision. Durations for year-only résumé entries are marked approximate; missing locations or work dates are not guessed.
-
-Do not add full résumés, exact home addresses, contact details, or confidential HR notes until authentication, server-side access checks, and a private data store are implemented.
+## ขอบเขตการประเมิน HR
+อันดับเป็นการคัดกรองเบื้องต้นตามความเกี่ยวข้องกับงานและความชัดเจนของหลักฐาน ไม่ใช้สถาบันการศึกษา เกรด อายุ เพศ หรือที่พักเป็นคะแนน และไม่ใช่ผลสัมภาษณ์/มติจ้างงาน
