@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ff">
+  <meta name="description" content="LEKEN Packaging HR applicant management">
+  <title>LEKEN HR | Applicant Management</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="LEKEN HR Dashboard">
+        <span class="brand-mark">L</span><span class="brand-words"><b>LEKEN</b><small>PEOPLE & TALENT</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="เมนูหลัก">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-ico">▦</span><span>ภาพรวม</span></button>
+        <button class="nav-item" data-view="candidates"><span class="nav-ico">♙</span><span>ผู้สมัครทั้งหมด</span><span class="nav-count" id="navCount">8</span></button>
+        <button class="nav-item" data-view="interviews"><span class="nav-ico">▤</span><span>สัมภาษณ์และทดสอบ</span></button>
+        <button class="nav-item" data-view="reports"><span class="nav-ico">◷</span><span>สรุปการประเมิน</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-label">SYSTEM</div>
+        <div class="connection-card"><span class="connection-dot" id="connectionDot"></span><div><b id="connectionTitle">กำลังเชื่อมต่อ...</b><small id="connectionSub">ตรวจสอบฐานข้อมูล</small></div></div>
+        <div class="sidebar-foot">LEKEN PACKAGING<br><span>HR MANAGEMENT</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="เปิดเมนู">☰</button>
+        <div class="top-title"><div class="eyebrow">LEKEN PACKAGING <span>/</span> HUMAN RESOURCES</div><h1 id="pageTitle">ภาพรวมผู้สมัคร</h1></div>
+        <div class="top-actions">
+          <button class="btn btn-soft" id="exportCsv">↓ <span>Export CSV</span></button>
+          <button class="btn btn-soft" id="backupJson">↓ สำรองข้อมูล</button>
+          <button class="btn btn-soft" id="importJson">↑ นำเข้าข้อมูล</button>
+          <button class="btn btn-primary" id="addCandidate">＋ เพิ่มผู้สมัคร</button>
+        </div>
+      </header>
+
+      <section class="privacy-alert" id="privacyAlert"><span class="alert-icon">!</span><div><b>ข้อมูลผู้สมัครเป็นข้อมูลส่วนบุคคล</b><p>ระบบนี้ยังไม่มี Login ตามที่ร้องขอ หากเผยแพร่เว็บไซต์สาธารณะ บุคคลที่มี URL อาจดูหรือแก้ไขข้อมูลได้ ควรจำกัด IP ที่ Cloudflare ก่อนใช้กับข้อมูลจริง ดูวิธีตั้งค่าในคู่มือ</p></div><button id="dismissAlert" aria-label="ปิดคำเตือน">×</button></section>
+
+      <section class="view active" id="view-dashboard">
+        <div class="hero-panel">
+          <div class="hero-copy"><div class="hero-tag"><span>✦</span> PEOPLE FIRST · EVIDENCE BASED</div><h2>เลือกคนจาก <em>ผลงานจริง</em><br>และเกณฑ์เดียวกัน</h2><p>จัดการใบสมัคร ติดตามสัมภาษณ์ และเก็บผลประเมินของทีม HR ไว้ในที่เดียว</p></div>
+          <div class="hero-side"><div class="hero-number" id="heroTotal">08</div><div class="hero-caption">ผู้สมัครในระบบ</div><div class="hero-sub">INITIAL APPLICANTS</div></div>
+          <div class="hero-decoration deco-one"></div><div class="hero-decoration deco-two"></div>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="dashboard-grid">
+          <section class="panel queue-panel"><div class="panel-heading"><div><div class="eyebrow">REVIEW QUEUE</div><h2>ลำดับที่แนะนำให้เปิดดูผลงาน</h2><p>เรียงตามความชัดเจนของหลักฐานประสบการณ์ที่ระบุ ไม่ใช่คะแนนตัดสินการจ้างงาน</p></div><button class="text-link" data-go="candidates">ดูทั้งหมด →</button></div><div class="queue-list" id="queueList"></div></section>
+          <section class="panel status-panel"><div class="panel-heading"><div><div class="eyebrow">HIRING PIPELINE</div><h2>สถานะการคัดเลือก</h2><p>ภาพรวมการดำเนินงานของ HR</p></div></div><div class="status-list" id="statusList"></div><div class="panel-tip"><b>แนวทาง:</b> ให้คะแนนหลังตรวจผลงานหรือสัมภาษณ์แล้วเท่านั้น ระบบจะไม่สร้างคะแนนให้อัตโนมัติ</div></section>
+        </div>
+      </section>
+
+      <section class="view" id="view-candidates">
+        <div class="section-intro"><div><div class="eyebrow">CANDIDATE DIRECTORY</div><h2>ผู้สมัครทั้งหมด <span class="count-pill" id="candidateTotal">8</span></h2><p>เปิด Portfolio / Resume ได้ทันที และบันทึกสถานะกับผลประเมินรายคน</p></div><div class="list-actions"><button class="btn btn-soft" id="clearFilters">ล้างตัวกรอง</button></div></div>
+        <div class="filter-bar"><label class="search-field"><span>⌕</span><input id="searchInput" placeholder="ค้นหาชื่อ ทักษะ อีเมล หรือรหัสผู้สมัคร"></label><select id="statusFilter" aria-label="กรองตามสถานะ"><option value="">ทุกสถานะ</option></select><select id="sortFilter" aria-label="เรียงลำดับ"><option value="priority">ลำดับตรวจผลงาน</option><option value="name">ชื่อ A–Z</option><option value="score">คะแนนประเมินสูงสุด</option><option value="updated">แก้ไขล่าสุด</option></select></div>
+        <div class="candidate-grid" id="candidateGrid"></div>
+        <div class="empty-state hidden" id="emptyState"><div class="empty-icon">⌕</div><b>ไม่พบผู้สมัคร</b><p>ลองเปลี่ยนคำค้นหาหรือตัวกรอง</p></div>
+      </section>
+
+      <section class="view" id="view-interviews">
+        <div class="section-intro"><div><div class="eyebrow">INTERVIEW & SKILL TEST</div><h2>สัมภาษณ์และทดสอบงาน</h2><p>บันทึกวันนัด ผลสัมภาษณ์ และผลแบบทดสอบไว้ในโปรไฟล์ผู้สมัคร</p></div></div>
+        <div class="panel"><div class="panel-heading"><div><h2>รายการที่ต้องติดตาม</h2><p>ผู้สมัครที่อยู่ในขั้นสัมภาษณ์ ทดสอบงาน หรือผ่านการคัดเลือก</p></div></div><div id="interviewList" class="table-wrap"></div></div>
+      </section>
+
+      <section class="view" id="view-reports">
+        <div class="section-intro"><div><div class="eyebrow">EVALUATION SUMMARY</div><h2>สรุปการประเมิน</h2><p>ดูคะแนนที่ HR บันทึกจริง โดยไม่รวมผู้สมัครที่ยังไม่ได้ประเมิน</p></div></div>
+        <div class="panel"><div class="panel-heading"><div><h2>คะแนนตามเกณฑ์</h2><p>ให้คะแนน 1–5 หลังตรวจหลักฐาน และเว้นว่างหากยังไม่ได้ประเมิน</p></div></div><div id="reportTable" class="table-wrap"></div></div>
+        <div class="panel criteria-panel"><div class="panel-heading"><div><h2>เกณฑ์กลางสำหรับ Junior Graphic Designer</h2><p>แนะนำให้ใช้เกณฑ์เดียวกันกับผู้สมัครทุกคน</p></div></div><div class="criteria-grid"><div><b>01 · งานกราฟิก</b><p>Layout, Typography, สี, ความถูกต้องและคุณภาพไฟล์</p></div><div><b>02 · งานพิมพ์</b><p>ขนาดจริง, ระยะตัดตก, สี, การเตรียมไฟล์ส่งผลิต</p></div><div><b>03 · บรรจุภัณฑ์</b><p>การจัดวางบนซอง/กล่อง/ฉลาก และข้อจำกัดการผลิต</p></div><div><b>04 · การสื่อสาร</b><p>รับ Brief, อธิบายแนวคิด, รับ Feedback และประสานงาน</p></div><div><b>05 · การเรียนรู้</b><p>แก้ปัญหา ปรับตัว และพัฒนางานตามข้อเสนอแนะ</p></div></div></div>
+      </section>
+
+      <footer class="app-footer"><span>LEKEN HR MANAGEMENT</span><span>ข้อมูลเริ่มต้นจากอีเมลสมัครงานที่ตรวจสอบ · ลำดับรีวิวไม่ใช่ผลการจ้างงาน</span></footer>
+    </main>
+  </div>
+
+  <dialog id="profileDialog" class="app-dialog profile-dialog"><div class="dialog-head"><div><div class="eyebrow" id="profileKicker">CANDIDATE PROFILE</div><h2 id="profileName">ชื่อผู้สมัคร</h2><div class="muted" id="profileRole"></div></div><button class="icon-btn" id="closeProfile" aria-label="ปิด">×</button></div><div id="profileBody"></div></dialog>
+
+  <dialog id="editorDialog" class="app-dialog editor-dialog"><form id="candidateForm"><div class="dialog-head"><div><div class="eyebrow">CANDIDATE RECORD</div><h2 id="editorTitle">เพิ่มผู้สมัคร</h2><div class="muted">กรอกเฉพาะข้อมูลที่มีหลักฐานหรือได้รับการยืนยัน</div></div><button type="button" class="icon-btn" id="closeEditor" aria-label="ปิด">×</button></div><input type="hidden" id="fId"><div class="form-grid">
+    <label>ชื่อ-นามสกุล *<input id="fName" required maxlength="160"></label><label>ตำแหน่งที่สมัคร<input id="fRole" value="Junior Graphic Designer" maxlength="120"></label>
+    <label>อีเมล<input id="fEmail" type="email" maxlength="160"></label><label>เบอร์โทรศัพท์<input id="fPhone" maxlength="60"></label>
+    <label>ชื่อเล่น<input id="fNickname" maxlength="80"></label><label>เงินเดือนที่คาดหวัง<input id="fSalary" maxlength="100" placeholder="เช่น 18,000 บาท"></label>
+    <label class="wide">การศึกษา<input id="fEducation" maxlength="400"></label><label class="wide">จุดเด่นหลัก<textarea id="fHeadline" rows="2" maxlength="500"></textarea></label>
+    <label class="wide">สรุปข้อมูลจากใบสมัคร<textarea id="fSummary" rows="3" maxlength="2000"></textarea></label>
+    <label class="wide">ทักษะ / โปรแกรม (คั่นด้วยเครื่องหมายจุลภาค)<textarea id="fSkills" rows="2" placeholder="Illustrator, Photoshop, Canva"></textarea></label>
+    <label class="wide">ประสบการณ์ (หนึ่งรายการต่อบรรทัด: บริษัท | ช่วงเวลา | หน้าที่)<textarea id="fExperience" rows="4" placeholder="บริษัท ABC | 2567–2568 | ออกแบบสื่อโฆษณา&#10;โครงการส่วนตัว | 2569 | ออกแบบ... "></textarea></label>
+    <label class="wide">ลิงก์ผลงาน (หนึ่งรายการต่อบรรทัด: ประเภท | ชื่อปุ่ม | URL)<textarea id="fLinks" rows="4" placeholder="portfolio | Portfolio PDF | https://...&#10;video | Showreel | https://...&#10;resume | Resume | https://..."></textarea><small>ประเภทใช้ portfolio, video, resume หรือ social และใส่ URL ที่ขึ้นต้นด้วย https://</small></label>
+    <label class="wide">ข้อเสนอแนะ HR / เหตุผลที่ควรพิจารณา<textarea id="fReason" rows="3"></textarea></label>
+    <label class="wide">ประเด็นที่ควรตรวจ (หนึ่งข้อต่อบรรทัด)<textarea id="fReview" rows="3"></textarea></label>
+    <label class="wide">คำถามสัมภาษณ์ (หนึ่งข้อต่อบรรทัด)<textarea id="fQuestions" rows="3"></textarea></label>
+    <label>สถานะ<select id="fStatus"></select></label><label>ลำดับตรวจผลงาน<input id="fPriority" type="number" min="1" max="999" value="99"></label>
+    <label class="wide">ลิงก์อีเมลสมัครงานต้นฉบับ<input id="fSource" type="url" placeholder="https://mail.google.com/..."></label>
+  </div><div class="dialog-actions"><button type="button" class="btn btn-soft" id="cancelEditor">ยกเลิก</button><button type="submit" class="btn btn-primary">บันทึกข้อมูลผู้สมัคร</button></div></form></dialog>
+
+  <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

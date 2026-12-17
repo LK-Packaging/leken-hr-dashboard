@@ -1,19 +1,20 @@
 {
-  "name": "leken-hr-dashboard",
-  "private": true,
+  "name": "leken-hr-management",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "description": "LEKEN Packaging HR applicant management system using Cloudflare Workers and D1",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "dev": "wrangler dev",
+    "dev:remote": "wrangler dev --remote",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create leken-hr-db",
+    "db:migrate:local": "wrangler d1 migrations apply leken-hr-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply leken-hr-db --remote",
+    "db:export": "wrangler d1 export leken-hr-db --remote --output=./backup-leken-hr.sql",
+    "build": "node --check src/index.js && node --check public/app.js"
   },
-  "dependencies": {
-    "@vitejs/plugin-react": "6.3.1",
-    "lucide-react": "1.94.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "vite": "8.4.4"
-  },
-  "devDependencies": {}
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
 }

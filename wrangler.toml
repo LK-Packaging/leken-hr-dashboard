@@ -1,6 +1,15 @@
-name = "leken-hr-dashboard"
+name = "leken-hr-management"
+main = "src/index.js"
 compatibility_date = "2026-12-17"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "leken-hr-db"
+database_id = "PASTE_D1_DATABASE_ID_HERE"
+migrations_dir = "migrations"
 
 [assets]
-directory = "./dist"
-not_found_handling = "single-page-application"
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
