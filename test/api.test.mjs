@@ -106,3 +106,47 @@ test('ป้องกันคำขอข้ามเว็บไซต์ (cro
   const res = await fetch(BASE + '/api/candidates', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{bad' });
   assert.equal(res.status, 400);
 });
+
+test('ตั้งค่าหน้าตา: ค่าเริ่มต้นว่าง, บันทึก/อ่านได้, คัดกรองค่าแปลกปลอม, ไม่กระทบข้อมูลผู้สมัคร', async () => {
+  const before = (await api('/api/candidates')).data;
+  const first = await api('/api/settings');
+  assert.equal(first.status, 200);
+  assert.equal(first.data.settings, null);
+
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  const put = await api('/api/settings', { method: 'PUT', headers: { 'X-Actor': encodeURIComponent('ฝ่ายบุคคล') }, body: {
+    preset: 'night', accent: '#AA3300', radius: 'round', density: 'roomy', fontScale: 'lg', marks: false, strip: true,
+    brandName: 'LEKEN<script>', brandTag: 'ทีมสร้างสรรค์', heroTitle: 'หัวข้อทดสอบ', heroSub: 'ข้อความทดสอบ', logo: png } });
+  assert.equal(put.status, 200);
+  assert.equal(put.data.settings.preset, 'night');
+  assert.equal(put.data.settings.accent, '#aa3300');
+  assert.equal(put.data.settings.marks, false);
+  assert.equal(put.data.settings.logo, png);
+
+  const got = await api('/api/settings');
+  assert.deepEqual(got.data.settings, put.data.settings);
+
+  // ค่าไม่อยู่ในรายการ / โลโก้ที่ไม่ใช่รูป / ข้อความยาวเกิน → ถูกตัดหรือคืนค่าเริ่มต้น
+  const bad = await api('/api/settings', { method: 'PUT', body: {
+    preset: 'hacker', accent: 'red; background:url(x)', radius: 'x', density: 5, fontScale: null,
+    brandName: 'ก'.repeat(500), logo: 'javascript:alert(1)' } });
+  assert.equal(bad.status, 200);
+  assert.equal(bad.data.settings.preset, 'proof');
+  assert.equal(bad.data.settings.accent, '');
+  assert.equal(bad.data.settings.radius, 'soft');
+  assert.equal(bad.data.settings.logo, '');
+  assert.equal(bad.data.settings.brandName.length, 24);
+  const svgScript = await api('/api/settings', { method: 'PUT', body: { logo: 'data:text/html;base64,PHNjcmlwdD4=' } });
+  assert.equal(svgScript.data.settings.logo, '');
+
+  // ข้ามเว็บไซต์ถูกปฏิเสธ
+  const cross = await fetch(BASE + '/api/settings', { method: 'PUT', headers: { 'content-type': 'application/json', Origin: 'https://evil.example' }, body: '{}' });
+  assert.ok(cross.status >= 400);
+
+  // ข้อมูลผู้สมัครไม่เปลี่ยน
+  const after = (await api('/api/candidates')).data;
+  assert.deepEqual(after, before);
+  // บันทึกการใช้งานไม่เก็บรูป/ค่าที่ไม่จำเป็น
+  const log = (await api('/api/activity?limit=50')).data.find(a => a.action === 'settings');
+  assert.ok(log); assert.ok(!/data:image/.test(log.detail));
+});

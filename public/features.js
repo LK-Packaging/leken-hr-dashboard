@@ -7,7 +7,7 @@ state.trash = [];
 const STAGE_WARN_DAYS = 7;      // ค้างในขั้นตอนเดียวกันเกินกี่วันถึงเตือน
 const RETENTION_DAYS = 180;     // ทบทวนข้อมูลผู้สมัครที่ "ไม่ผ่าน/สำรอง" และไม่ขยับเกินกี่วัน
 const WATCHED_STAGES = ['รอตรวจผลงาน', 'คัดกรองเบื้องต้น', 'รอทดสอบงาน'];
-const ACTION_ICONS = { create: '＋', status: '⇄', evaluation: '✧', interview: '◷', note: '✎', edit: '✎', delete: '⌫', restore: '↺', purge: '✕', import: '↑' };
+const ACTION_ICONS = { create: '＋', status: '⇄', evaluation: '✧', interview: '◷', note: '✎', edit: '✎', delete: '⌫', restore: '↺', purge: '✕', import: '↑', settings: '⚙' };
 const MAX_COMPARE = 3;
 
 /* ---------- เวลา ---------- */
@@ -52,7 +52,7 @@ function boardCard(c) {
     <div class="bc-top"><b>${esc(c.name)}</b><span class="bc-id">${esc(c.id)}</span></div>
     <div class="bc-role">${esc(c.role || '')}</div>
     <div class="bc-meta"><span class="age ${stale ? 'stale' : ''}">${d} วันในขั้นนี้</span>${score ? `<span class="score-chip">${score.avg.toFixed(1)}/5</span>` : ''}</div>
-    <div class="bc-actions"><button class="queue-action" data-open="${esc(c.id)}">เปิดดู</button><select class="status-select bc-move" data-move="${esc(c.id)}" aria-label="ย้าย ${esc(c.name)} ไปสถานะ">${statusOptions(c.status)}</select></div>
+    <div class="bc-actions"><button class="queue-action" data-open="${esc(c.id)}">เปิดดู</button><select class="status-select bc-move" style="--st:${STATUS_COLORS[c.status]}" data-move="${esc(c.id)}" aria-label="ย้าย ${esc(c.name)} ไปสถานะ">${statusOptions(c.status)}</select></div>
   </article>`;
 }
 function renderBoard() {
@@ -60,8 +60,8 @@ function renderBoard() {
   if (!el) return;
   el.innerHTML = STATUSES.map((status) => {
     const items = state.candidates.filter(c => c.status === status).sort(byPriority);
-    return `<section class="board-col" data-col="${esc(status)}" aria-label="${esc(status)} ${items.length} คน">
-      <header><span class="dot" style="background:${STATUS_COLORS[status]}"></span><b>${esc(status)}</b><span class="count">${items.length}</span></header>
+    return `<section class="board-col" style="--st:${STATUS_COLORS[status]}" data-col="${esc(status)}" aria-label="${esc(status)} ${items.length} คน">
+      <header><b>${esc(status)}</b><span class="count">${items.length}</span></header>
       <div class="board-list" role="list">${items.map(boardCard).join('') || '<div class="board-empty">ยังไม่มีผู้สมัคร</div>'}</div>
     </section>`;
   }).join('');
@@ -148,7 +148,7 @@ function openCompare() {
   }).join('');
   $('compareBody').innerHTML = `<div class="compare-scroll"><table class="compare-table"><thead><tr><th></th>${list.map(c => `<th><div class="table-name">${esc(c.name)}</div><div class="table-sub">${esc(c.id)}</div></th>`).join('')}</tr></thead><tbody>
     ${row('ตำแหน่งที่สมัคร', c => esc(c.role || '–'))}
-    ${row('สถานะ', c => `<span style="color:${STATUS_COLORS[c.status] || '#777'}">●</span> ${esc(c.status)}`)}
+    ${row('สถานะ', c => `<span style="color:${STATUS_COLORS[c.status] || 'var(--muted)'}">■</span> ${esc(c.status)}`)}
     ${row('การศึกษา', c => esc(c.education || '–'))}
     ${row('เงินเดือนที่คาดหวัง', c => esc(c.salary_expected || '–'))}
     ${row('จุดเด่นจากใบสมัคร', c => esc(c.headline || '–'))}

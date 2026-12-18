@@ -82,6 +82,31 @@ const FIELD_LABELS = {
 const MAX_BODY = 1_000_000;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,48}$/;
 
+// ตั้งค่าหน้าตาของระบบ (ธีม สี แบรนด์) เก็บในฐานข้อมูลเพื่อให้ทุกคนในทีมเห็นเหมือนกัน
+const THEME_PRESETS = ['proof', 'night', 'film', 'kraft', 'lavender'];
+const THEME_CHOICES = { radius: ['sharp', 'soft', 'round'], density: ['compact', 'normal', 'roomy'], fontScale: ['sm', 'md', 'lg'] };
+const LOGO_PATTERN = /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+function sanitizeSettings(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const text = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+  const pick = (v, list, fallback) => (list.includes(v) ? v : fallback);
+  const logo = typeof r.logo === 'string' && r.logo.length <= 150000 && LOGO_PATTERN.test(r.logo) ? r.logo : '';
+  return {
+    preset: pick(r.preset, THEME_PRESETS, 'proof'),
+    accent: /^#[0-9a-fA-F]{6}$/.test(r.accent || '') ? r.accent.toLowerCase() : '',
+    radius: pick(r.radius, THEME_CHOICES.radius, 'soft'),
+    density: pick(r.density, THEME_CHOICES.density, 'normal'),
+    fontScale: pick(r.fontScale, THEME_CHOICES.fontScale, 'md'),
+    marks: r.marks !== false,
+    strip: r.strip !== false,
+    brandName: text(r.brandName, 24),
+    brandTag: text(r.brandTag, 32),
+    heroTitle: text(r.heroTitle, 60),
+    heroSub: text(r.heroSub, 140),
+    logo
+  };
+}
+
 class HttpError extends Error {
   constructor(status, message, extra = {}) { super(message); this.status = status; this.extra = extra; }
 }
@@ -326,6 +351,18 @@ async function handleApi(request, env) {
     const limit = Math.max(1, Math.min(200, Number.parseInt(url.searchParams.get('limit'), 10) || 30));
     const { results = [] } = await db.prepare('SELECT id, candidate_id, candidate_name, action, detail, actor, created_at FROM activity_log ORDER BY id DESC LIMIT ?').bind(limit).all();
     return json(results);
+  }
+
+  if (path === '/api/settings' && method === 'GET') {
+    const row = await db.prepare("SELECT value FROM app_meta WHERE key='settings'").first();
+    return json({ settings: row ? sanitizeSettings(safeParse(row.value, {})) : null });
+  }
+  if (path === '/api/settings' && method === 'PUT') {
+    const body = await readJson(request);
+    const settings = sanitizeSettings(body?.settings ?? body);
+    await db.prepare("INSERT OR REPLACE INTO app_meta (key, value) VALUES ('settings', ?)").bind(JSON.stringify(settings)).run();
+    await writeLog(db, [{ id: '*', action: 'settings', detail: 'ปรับแต่งหน้าตาระบบ', actor }]);
+    return json({ settings });
   }
 
   let match = path.match(/^\/api\/candidates\/([^/]+)\/activity$/);
