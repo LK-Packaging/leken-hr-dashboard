@@ -461,3 +461,60 @@ td.row-actions .queue-action{margin-right:.4rem}
   body.print-profile a{text-decoration:none}
   @page{size:A4;margin:14mm}
 }
+
+/* ===== เวอร์ชัน 4: อ่านง่ายขึ้น เน้นจุดสำคัญ ===== */
+/* หัวข้อในหน้าซ้ำกับชื่อหน้าด้านบน จึงซ่อน เหลือคำอธิบายบรรทัดเดียว */
+.section-intro h2{display:none}
+.section-intro{margin:0 0 .9rem}
+.section-intro p{margin:0}
+/* คำเตือนข้อมูลส่วนบุคคล: บรรทัดเดียว ไม่แย่งความสนใจ */
+.privacy-alert{align-items:center;padding:.4rem .8rem;margin:0 0 1rem}
+.privacy-alert div{font-size:.82rem;line-height:1.5}
+/* ต้องทำตอนนี้: จุดแรกที่ HR เห็นในหน้าภาพรวม */
+.todo-panel{background:var(--surface);border-radius:calc(var(--radius)*1.2);box-shadow:var(--shadow);padding:calc(1.1rem*var(--d)) 1.4rem;margin-bottom:1.1rem}
+.todo-panel h2{font-size:1.1rem;margin:0 0 .4rem}
+.todo-list{display:grid}
+.todo-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 0;border-top:1px solid var(--line)}
+.todo-row:first-child{border-top:0}
+.todo-text{font-size:.95rem;color:var(--ink-2)}
+.todo-text b{font-size:1.25rem;color:var(--ink);margin-right:.3rem}
+.todo-main .todo-text{font-size:1.05rem;color:var(--ink)}
+.todo-main .todo-text b{font-size:2rem}
+/* สรุปสถานะ: ลดขนาดลง ให้เลขที่เป็นศูนย์จางกว่าเลขที่มีคน */
+.hero-copy h2{font-size:1.05rem}
+.press-caption b{font-size:1.7rem}
+.legend-item.zero .legend-count{font-size:1rem}
+/* ช่องที่ว่างอยู่ ไม่ต้องมีกรอบสีเด่น */
+.focus-panel{box-shadow:var(--shadow)}
+/* รายชื่อผู้สมัคร: หนึ่งแถวต่อหนึ่งคน อ่านเทียบกันได้ง่าย */
+.candidate-grid{grid-template-columns:1fr;gap:.6rem}
+.candidate-row{--st:var(--st-0);display:grid;grid-template-columns:minmax(0,2.4fr) 8.5rem minmax(0,1.4fr) auto auto;gap:.6rem 1.1rem;align-items:center;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow),inset 3px 0 0 var(--st);padding:.8rem 1.1rem .8rem 1.2rem;transition:box-shadow .2s}
+.candidate-row:hover{box-shadow:0 2px 4px rgba(15,22,35,.06),0 10px 24px rgba(15,22,35,.08),inset 3px 0 0 var(--st)}
+.row-person{display:flex;gap:.8rem;align-items:center;min-width:0}
+.row-person .person-info h3{font-size:1.02rem}
+.row-sub{font-size:.78rem;color:var(--muted);margin:.05rem 0 0}
+.row-line{font-size:.84rem;color:var(--ink-2);margin:.15rem 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-fact small{display:block;font-size:.72rem;color:var(--muted)}
+.row-fact b{font-size:.9rem;font-weight:600}
+.row-work{display:flex;align-items:center;gap:.4rem;min-width:0}
+.row-work .work-link{min-width:0;max-width:100%}
+.row-work .work-link b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more-links{font-size:.78rem;color:var(--muted);flex:none}
+.row-controls{display:flex;flex-direction:column;gap:.3rem;align-items:flex-start}
+.row-end{display:flex;align-items:center;gap:.5rem}
+@media (max-width:1100px){
+  .candidate-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"person end" "fact controls" "work work"}
+  .row-person{grid-area:person}.row-end{grid-area:end}.row-fact{grid-area:fact}.row-work{grid-area:work}
+  .row-controls{grid-area:controls;flex-direction:row;align-items:center}
+}
+@media (max-width:560px){
+  .todo-row{flex-wrap:wrap}
+  .todo-row .btn{width:100%}
+  .row-end .profile-btn{padding-inline:.8rem}
+}
+@media (max-width:560px){
+  .candidate-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"person person" "fact end" "controls controls" "work work"}
+  .row-controls{justify-content:space-between;width:100%}
+  .row-controls .status-select{flex:1}
+  .section-intro{flex-direction:column;align-items:stretch;gap:.6rem}
+}

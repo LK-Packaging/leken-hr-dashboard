@@ -51,7 +51,7 @@ function boardCard(c) {
   return `<article class="board-card" role="listitem" draggable="true" data-card="${esc(c.id)}">
     <div class="bc-top"><b>${esc(c.name)}</b><span class="bc-id">${esc(c.id)}</span></div>
     <div class="bc-role">${esc(c.role || '')}</div>
-    <div class="bc-meta"><span class="age ${stale ? 'stale' : ''}">${d} วันในขั้นนี้</span>${score ? `<span class="score-chip">${score.avg.toFixed(1)}/5</span>` : ''}</div>
+    <div class="bc-meta"><span class="age ${stale ? 'stale' : ''}">${d === 0 ? 'เข้าขั้นนี้วันนี้' : `${d} วันในขั้นนี้`}</span>${score ? `<span class="score-chip">${score.avg.toFixed(1)}/5</span>` : ''}</div>
     <div class="bc-actions"><button class="queue-action" data-open="${esc(c.id)}">เปิดดู</button><select class="status-select bc-move" style="--st:${STATUS_COLORS[c.status]}" data-move="${esc(c.id)}" aria-label="ย้าย ${esc(c.name)} ไปสถานะ">${statusOptions(c.status)}</select></div>
   </article>`;
 }

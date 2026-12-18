@@ -87,6 +87,20 @@ function renderDashboard() {
   const sorted=[...list].sort((a,b)=>(a.priority||99)-(b.priority||99));
   $('queueList').innerHTML=sorted.slice(0,6).map((c,i)=>`<div class="queue-item"><div class="queue-rank">${i+1}</div><div><div class="queue-name">${esc(c.name)}</div><div class="queue-meta">${esc(c.headline||c.role||'')} · ${esc(c.id)}</div></div><button class="queue-action" data-open="${esc(c.id)}">เปิดดู →</button></div>`).join('') || '<div class="link-empty">ยังไม่มีข้อมูลผู้สมัคร</div>';
   renderPressStrip(list);
+  renderTodo();
+}
+function renderTodo() {
+  const el=$('todoList'); if(!el) return;
+  const count=name=>state.candidates.filter(c=>c.status===name).length;
+  const row=(text,button,attrs,primary,extra='')=>`<div class="todo-row${primary?' todo-main':''}"><div class="todo-text">${text}</div><button type="button" class="btn ${primary?'btn-primary':'btn-soft'} ${extra}" ${attrs}>${button}</button></div>`;
+  const wait=count('รอตรวจผลงาน'), iv=count('นัดสัมภาษณ์'), test=count('รอทดสอบงาน');
+  const rows=[];
+  if(wait) rows.push(row(`<b>${wait} คน</b> รอตรวจผลงาน`,'เริ่มตรวจ','data-status-go="รอตรวจผลงาน"',true));
+  if(iv) rows.push(row(`<b>${iv} คน</b> นัดสัมภาษณ์`,'ดูรายชื่อ','data-status-go="นัดสัมภาษณ์"',!wait));
+  if(test) rows.push(row(`<b>${test} คน</b> รอทดสอบงาน`,'ดูรายชื่อ','data-status-go="รอทดสอบงาน"',false));
+  if(!rows.length) rows.push(`<div class="todo-row"><div class="todo-text">ไม่มีผู้สมัครที่รอตรวจในตอนนี้</div></div>`);
+  rows.push(row('มีใบสมัครใหม่จาก Google Form','นำเข้า CSV','',false,'js-import-form'));
+  el.innerHTML=rows.join('');
 }
 function renderPressStrip(list) {
   const strip=$('pressStrip'), legend=$('pressLegend'); if(!strip||!legend) return;
@@ -112,23 +126,25 @@ function renderCandidates() {
   else if(state.sort==='score') list.sort((a,b)=>(averageScore(b)?.avg||0)-(averageScore(a)?.avg||0));
   else if(state.sort==='updated') list.sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
   else list.sort((a,b)=>(a.priority||99)-(b.priority||99));
+  const money=v=>{const t=String(v||'').trim();return /^\d+$/.test(t)?`${Number(t).toLocaleString('th-TH')} บาท`:t;};
   $('candidateGrid').innerHTML=list.map(c=>{
     const score=averageScore(c); const links=(c.links||[]).filter(l=>safeHttpUrl(l.url));
     const stc=STATUS_COLORS[c.status]||'var(--st-5)';
-    return `<article class="candidate-card" style="--st:${stc}">
-      <div class="card-head"><div class="avatar">${esc(initials(c.name))}</div><div class="person-info"><h3>${esc(c.name)}</h3><p>${esc(c.role||'')} · ${esc(c.id)}</p></div><span class="status-chip"><i></i>${esc(c.status)}</span></div>
-      <p class="headline">${esc(c.headline||c.summary||'ยังไม่มีข้อมูลสรุป')}</p>
-      <p class="card-summary">${esc(c.summary||'')}</p>
-      <div class="tag-list">${(c.strengths||[]).slice(0,3).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
-      <div class="work-links">${links.slice(0,3).map(renderLink).join('')||'<span class="link-empty">ยังไม่มีลิงก์ผลงาน</span>'}</div>
-      <div class="card-bottom"><div class="card-end"><select class="status-select" style="--st:${stc}" data-status="${esc(c.id)}" aria-label="เปลี่ยนสถานะผู้สมัคร">${statusOptions(c.status)}</select><label class="compare-check"><input type="checkbox" data-compare="${esc(c.id)}" ${state.compare?.has(c.id)?'checked':''}> เทียบ</label></div><div class="card-end">${score?`<span class="score-chip">${score.avg.toFixed(1)}/5</span>`:''}<button class="profile-btn" data-open="${esc(c.id)}">ดู / ประเมิน</button></div></div>
+    const first=links.find(l=>l.type==='portfolio')||links[0];
+    const line2=c.headline||c.education||'';
+    return `<article class="candidate-row" style="--st:${stc}">
+      <div class="row-person"><div class="avatar">${esc(initials(c.name))}</div><div class="person-info"><h3>${esc(c.name)}</h3><p class="row-sub">${esc(c.role||'')} · ${esc(c.id)}</p>${line2?`<p class="row-line">${esc(line2)}</p>`:''}</div></div>
+      <div class="row-fact"><small>เงินเดือนที่คาดหวัง</small><b>${esc(money(c.salary_expected)||'–')}</b></div>
+      <div class="row-work">${first?renderLink(first)+(links.length>1?`<span class="more-links">+${links.length-1}</span>`:''):'<span class="link-empty">ยังไม่มีลิงก์ผลงาน</span>'}</div>
+      <div class="row-controls"><select class="status-select" style="--st:${stc}" data-status="${esc(c.id)}" aria-label="เปลี่ยนสถานะ ${esc(c.name)}">${statusOptions(c.status)}</select><label class="compare-check"><input type="checkbox" data-compare="${esc(c.id)}" ${state.compare?.has(c.id)?'checked':''}> เทียบ</label></div>
+      <div class="row-end">${score?`<span class="score-chip">${score.avg.toFixed(1)}/5</span>`:''}<button class="profile-btn" data-open="${esc(c.id)}">ดู / ประเมิน</button></div>
     </article>`;
   }).join('');
   $('emptyState').classList.toggle('hidden',list.length!==0);
 }
 function renderInterviews() {
   const list=[...state.candidates].sort((a,b)=>String(a.interview_date||'9999').localeCompare(String(b.interview_date||'9999')));
-  $('interviewList').innerHTML=`<table class="data-table"><thead><tr><th>ผู้สมัคร</th><th>สถานะ</th><th>วันนัด</th><th>ผลทดสอบ / บันทึก</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td><div class="table-name">${esc(c.name)}</div><div class="table-sub">${esc(c.id)} · ${esc(c.role)}</div></td><td><span style="color:${STATUS_COLORS[c.status]||'var(--muted)'}">■</span> ${esc(c.status)}</td><td>${c.interview_date?esc(c.interview_date):'<span class="small-muted">ยังไม่กำหนด</span>'}</td><td>${esc((c.test_notes||c.interview_notes||'').slice(0,90))||'<span class="small-muted">ยังไม่มีบันทึก</span>'}</td><td class="row-actions"><button class="queue-action" data-open="${esc(c.id)}">เปิดบันทึก</button>${c.interview_date?`<button class="queue-action" data-ics="${esc(c.id)}" aria-label="เพิ่มนัดของ ${esc(c.name)} ลงปฏิทิน">+ ปฏิทิน</button>`:''}</td></tr>`).join('')}</tbody></table>`;
+  $('interviewList').innerHTML=`<table class="data-table"><thead><tr><th>ผู้สมัคร</th><th>สถานะ</th><th>วันนัด</th><th>ผลทดสอบ / บันทึก</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td><div class="table-name">${esc(c.name)}</div><div class="table-sub">${esc(c.id)} · ${esc(c.role)}</div></td><td><span style="color:${STATUS_COLORS[c.status]||'var(--muted)'}">■</span> ${esc(c.status)}</td><td>${c.interview_date?esc(c.interview_date):'<span class="small-muted">–</span>'}</td><td>${esc((c.test_notes||c.interview_notes||'').slice(0,90))||'<span class="small-muted">–</span>'}</td><td class="row-actions"><button class="queue-action" data-open="${esc(c.id)}">เปิดบันทึก</button>${c.interview_date?`<button class="queue-action" data-ics="${esc(c.id)}" aria-label="เพิ่มนัดของ ${esc(c.name)} ลงปฏิทิน">+ ปฏิทิน</button>`:''}</td></tr>`).join('')}</tbody></table>`;
 }
 function renderReports() {
   $('reportTable').innerHTML=`<table class="data-table"><thead><tr><th>ผู้สมัคร</th>${RUBRIC.map(r=>`<th>${esc(r.label)}</th>`).join('')}<th>เฉลี่ย</th></tr></thead><tbody>${state.candidates.slice().sort((a,b)=>(a.priority||99)-(b.priority||99)).map(c=>{const score=averageScore(c);return `<tr><td><div class="table-name">${esc(c.name)}</div><div class="table-sub">${esc(c.id)}</div></td>${RUBRIC.map(r=>`<td>${c.evaluation?.[r.key]?`${esc(c.evaluation[r.key])}/5`:'–'}</td>`).join('')}<td><b>${score?score.avg.toFixed(1):'–'}</b></td></tr>`}).join('')}</tbody></table>`;

@@ -40,9 +40,10 @@
         </div>
       </header>
 
-      <section class="privacy-alert" id="privacyAlert"><div><b>ข้อมูลผู้สมัครเป็นข้อมูลส่วนบุคคล</b><p>ระบบนี้ไม่มี Login ผู้ที่มีลิงก์เว็บนี้จะดูและแก้ไขข้อมูลได้ จึงไม่ควรส่งลิงก์ให้บุคคลภายนอก หากต้องการจำกัดเฉพาะ IP ของสำนักงาน ดูวิธีตั้งค่า (ไม่บังคับ) ในคู่มือ</p></div><button id="dismissAlert" aria-label="ปิดคำเตือน">×</button></section>
+      <section class="privacy-alert" id="privacyAlert"><div><b>ข้อมูลส่วนบุคคล</b> ผู้ที่มีลิงก์เว็บนี้ดูและแก้ข้อมูลได้ (ไม่มี Login) อย่าส่งลิงก์ให้คนนอกทีม</div><button id="dismissAlert" aria-label="ปิดคำเตือน">×</button></section>
 
       <section class="view active" id="view-dashboard">
+        <section class="todo-panel" id="todoPanel" aria-labelledby="todoTitle"><h2 id="todoTitle">ต้องทำตอนนี้</h2><div id="todoList" class="todo-list"></div></section>
         <div class="hero-panel">
           <div class="hero-copy"><h2 id="heroTitle">คัดเลือกจากผลงานจริง ด้วยเกณฑ์เดียวกัน</h2><p id="heroSub">จัดการใบสมัคร ติดตามสัมภาษณ์ และเก็บผลประเมินของทีม HR ไว้ในที่เดียว</p></div>
           <p class="press-caption"><b id="heroTotal">8</b><span>ผู้สมัครในระบบ · กดที่สถานะเพื่อดูรายชื่อ</span></p>
@@ -58,7 +59,7 @@
       </section>
 
       <section class="view" id="view-candidates">
-        <div class="section-intro"><div><h2>ผู้สมัครทั้งหมด <span class="count-pill" id="candidateTotal">8</span></h2><p>เปิด Portfolio / Resume ได้ทันที และบันทึกสถานะกับผลประเมินรายคน</p></div><div class="list-actions"><button class="btn btn-soft" id="clearFilters">ล้างตัวกรอง</button></div></div>
+        <div class="section-intro"><div><h2>ผู้สมัครทั้งหมด <span class="count-pill" id="candidateTotal">8</span></h2><p>เปิด Portfolio / Resume ได้ทันที และบันทึกสถานะกับผลประเมินรายคน</p></div><div class="list-actions"><button class="btn btn-soft js-import-form" type="button">↑ นำเข้าจาก Google Form</button><button class="btn btn-soft" id="clearFilters">ล้างตัวกรอง</button></div></div>
         <div class="filter-bar"><label class="search-field"><span>⌕</span><input id="searchInput" placeholder="ค้นหาชื่อ ทักษะ อีเมล หรือรหัสผู้สมัคร"></label><select id="statusFilter" aria-label="กรองตามสถานะ"><option value="">ทุกสถานะ</option></select><select id="sortFilter" aria-label="เรียงลำดับ"><option value="priority">ลำดับตรวจผลงาน</option><option value="name">ชื่อ A–Z</option><option value="score">คะแนนประเมินสูงสุด</option><option value="updated">แก้ไขล่าสุด</option></select></div>
         <div class="candidate-grid" id="candidateGrid"></div>
         <div class="empty-state hidden" id="emptyState"><div class="empty-icon">⌕</div><b>ไม่พบผู้สมัคร</b><p>ลองเปลี่ยนคำค้นหาหรือตัวกรอง</p></div>
@@ -77,7 +78,7 @@
       <section class="view" id="view-reports">
         <div class="section-intro"><div><h2>สรุปการประเมิน</h2><p>ดูคะแนนที่ HR บันทึกจริง โดยไม่รวมผู้สมัครที่ยังไม่ได้ประเมิน</p></div></div>
         <div class="panel"><div class="panel-heading"><div><h2>คะแนนตามเกณฑ์</h2><p>ให้คะแนน 1–5 หลังตรวจหลักฐาน และเว้นว่างหากยังไม่ได้ประเมิน</p></div></div><div id="reportTable" class="table-wrap"></div></div>
-        <div class="panel criteria-panel"><div class="panel-heading"><div><h2>เกณฑ์กลางสำหรับ Junior Graphic Designer</h2><p>แนะนำให้ใช้เกณฑ์เดียวกันกับผู้สมัครทุกคน</p></div></div><div class="criteria-grid"><div><b>01 · งานกราฟิก</b><p>Layout, Typography, สี, ความถูกต้องและคุณภาพไฟล์</p></div><div><b>02 · งานพิมพ์</b><p>ขนาดจริง, ระยะตัดตก, สี, การเตรียมไฟล์ส่งผลิต</p></div><div><b>03 · บรรจุภัณฑ์</b><p>การจัดวางบนซอง/กล่อง/ฉลาก และข้อจำกัดการผลิต</p></div><div><b>04 · การสื่อสาร</b><p>รับ Brief, อธิบายแนวคิด, รับ Feedback และประสานงาน</p></div><div><b>05 · การเรียนรู้</b><p>แก้ปัญหา ปรับตัว และพัฒนางานตามข้อเสนอแนะ</p></div></div></div>
+        <div class="panel criteria-panel"><div class="panel-heading"><div><h2>เกณฑ์กลางสำหรับ Junior Graphic Designer</h2><p>แนะนำให้ใช้เกณฑ์เดียวกันกับผู้สมัครทุกคน</p></div></div><div class="criteria-grid"><div><b>งานกราฟิก</b><p>Layout, Typography, สี, ความถูกต้องและคุณภาพไฟล์</p></div><div><b>งานพิมพ์</b><p>ขนาดจริง, ระยะตัดตก, สี, การเตรียมไฟล์ส่งผลิต</p></div><div><b>บรรจุภัณฑ์</b><p>การจัดวางบนซอง/กล่อง/ฉลาก และข้อจำกัดการผลิต</p></div><div><b>การสื่อสาร</b><p>รับ Brief, อธิบายแนวคิด, รับ Feedback และประสานงาน</p></div><div><b>การเรียนรู้</b><p>แก้ปัญหา ปรับตัว และพัฒนางานตามข้อเสนอแนะ</p></div></div></div>
       </section>
 
       <section class="view" id="view-data">

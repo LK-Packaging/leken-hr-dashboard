@@ -182,5 +182,7 @@
   }
 
   $$('importFormCsv')?.addEventListener('click', () => $$('formCsvFile').click());
+  // ปุ่มนำเข้าบางปุ่มถูกสร้างใหม่ทุกครั้งที่หน้าวาดซ้ำ จึงดักคลิกที่ document
+  document.addEventListener('click', e => { if (e.target.closest('.js-import-form')) $$('formCsvFile').click(); });
   $$('formCsvFile')?.addEventListener('change', e => { const file = e.target.files?.[0]; if (file) importFormCsv(file); });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
