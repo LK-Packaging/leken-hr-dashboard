@@ -76,14 +76,14 @@ async function persistDelete(id) {
 }
 function candidateById(id) { return state.candidates.find(c => c.id === id); }
 function statusOptions(selected = '') { return STATUSES.map(s => `<option value="${esc(s)}" ${s===selected?'selected':''}>${esc(s)}</option>`).join(''); }
-function renderAll() { renderDashboard(); renderCandidates(); renderInterviews(); renderReports(); $('navCount').textContent=state.candidates.length; $('candidateTotal').textContent=state.candidates.length; $('heroTotal').textContent=String(state.candidates.length).padStart(2,'0'); if(typeof renderExtras==='function') renderExtras(); }
+function renderAll() { renderDashboard(); renderCandidates(); renderInterviews(); renderReports(); $('navCount').textContent=state.candidates.length; $('candidateTotal').textContent=state.candidates.length; $('heroTotal').textContent=String(state.candidates.length); if(typeof renderExtras==='function') renderExtras(); }
 function renderDashboard() {
   const list=state.candidates;
   const inInterview=list.filter(c=>['นัดสัมภาษณ์','รอทดสอบงาน'].includes(c.status)).length;
   const reviewed=list.filter(c=>averageScore(c)).length;
   const work=list.filter(c=>(c.links||[]).some(l=>['portfolio','video','social'].includes(l.type))).length;
-  const stats=[['♙','ผู้สมัครทั้งหมด',`${list.length} คน`,'โปรไฟล์ในระบบ'],['▧','มีลิงก์ผลงาน',`${work} คน`,'Portfolio / Video / Social'],['◷','สัมภาษณ์หรือทดสอบ',`${inInterview} คน`,'อยู่ระหว่างดำเนินการ'],['✧','เริ่มประเมินแล้ว',`${reviewed} คน`,'มีคะแนนอย่างน้อย 1 เกณฑ์']];
-  $('statsGrid').innerHTML=stats.map(s=>`<div class="stat-card"><div class="stat-icon">${s[0]}</div><div class="stat-text"><small>${s[1]}</small><strong>${s[2]}</strong><em>${s[3]}</em></div></div>`).join('');
+  const stats=[['มีลิงก์ผลงาน',`${work} คน`],['สัมภาษณ์หรือทดสอบ',`${inInterview} คน`],['เริ่มประเมินแล้ว',`${reviewed} คน`]];
+  $('statsGrid').innerHTML=stats.map(s=>`<div class="stat-card"><div class="stat-text"><small>${s[0]}</small><strong>${s[1]}</strong></div></div>`).join('');
   const sorted=[...list].sort((a,b)=>(a.priority||99)-(b.priority||99));
   $('queueList').innerHTML=sorted.slice(0,6).map((c,i)=>`<div class="queue-item"><div class="queue-rank">${i+1}</div><div><div class="queue-name">${esc(c.name)}</div><div class="queue-meta">${esc(c.headline||c.role||'')} · ${esc(c.id)}</div></div><button class="queue-action" data-open="${esc(c.id)}">เปิดดู →</button></div>`).join('') || '<div class="link-empty">ยังไม่มีข้อมูลผู้สมัคร</div>';
   renderPressStrip(list);
@@ -92,7 +92,7 @@ function renderPressStrip(list) {
   const strip=$('pressStrip'), legend=$('pressLegend'); if(!strip||!legend) return;
   const counts=STATUSES.map(name=>({name,count:list.filter(c=>c.status===name).length}));
   strip.innerHTML=counts.map(s=>`<button type="button" class="patch ${s.count?'':'zero'}" style="--st:${STATUS_COLORS[s.name]};--n:${s.count||1}" data-status-go="${esc(s.name)}" aria-label="${esc(s.name)} ${s.count} คน — ดูรายชื่อ"></button>`).join('');
-  legend.innerHTML=counts.map(s=>`<button type="button" class="legend-item" style="--st:${STATUS_COLORS[s.name]}" data-status-go="${esc(s.name)}" aria-label="${esc(s.name)} ${s.count} คน — ดูรายชื่อ"><span class="legend-name"><i></i>${esc(s.name)}</span><span class="legend-count">${s.count}</span></button>`).join('');
+  legend.innerHTML=counts.map(s=>`<button type="button" class="legend-item ${s.count?'':'zero'}" style="--st:${STATUS_COLORS[s.name]}" data-status-go="${esc(s.name)}" aria-label="${esc(s.name)} ${s.count} คน — ดูรายชื่อ"><span class="legend-name"><i></i>${esc(s.name)}</span><span class="legend-count">${s.count}</span></button>`).join('');
 }
 function goStatus(name) {
   state.statusFilter=name; $('statusFilter').value=name; setView('candidates'); renderCandidates();
@@ -100,7 +100,7 @@ function goStatus(name) {
 function renderLink(link) {
   const url=safeHttpUrl(link.url); if(!url) return '';
   const cls= ['video','resume','social'].includes(link.type)?link.type:'portfolio';
-  return `<a class="work-link ${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span class="work-ico">${linkLabel(link.type)}</span><span><b>${esc(link.label||'เปิดผลงาน')}</b>${link.note?`<small>${esc(link.note)}</small>`:''}</span><span class="external-arrow">↗</span></a>`;
+  return `<a class="work-link ${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(link.note||link.label||'')}"><span class="work-ico">${linkLabel(link.type)}</span><b>${esc(link.label||'เปิดผลงาน')}</b><span class="external-arrow">↗</span></a>`;
 }
 function renderCandidates() {
   const term=state.search.trim().toLowerCase();
@@ -114,15 +114,14 @@ function renderCandidates() {
   else list.sort((a,b)=>(a.priority||99)-(b.priority||99));
   $('candidateGrid').innerHTML=list.map(c=>{
     const score=averageScore(c); const links=(c.links||[]).filter(l=>safeHttpUrl(l.url));
-    return `<article class="candidate-card" style="--st:${STATUS_COLORS[c.status]||'var(--st-5)'}">
-      <div class="card-top"><span class="candidate-id">${esc(c.id)}</span><label class="compare-check"><input type="checkbox" data-compare="${esc(c.id)}" ${state.compare?.has(c.id)?'checked':''}> เทียบ</label><span class="priority-label">ลำดับตรวจ ${Number(c.priority||99)}</span></div>
-      <div class="person-row"><div class="avatar">${esc(initials(c.name))}</div><div class="person-info"><h3>${esc(c.name)}</h3><p>${esc(c.role||'')}</p></div></div>
-      <div class="headline-box"><small>จุดเด่นจากข้อมูลใบสมัคร</small><strong>${esc(c.headline||c.summary||'ยังไม่มีข้อมูลสรุป')}</strong></div>
+    const stc=STATUS_COLORS[c.status]||'var(--st-5)';
+    return `<article class="candidate-card" style="--st:${stc}">
+      <div class="card-head"><div class="avatar">${esc(initials(c.name))}</div><div class="person-info"><h3>${esc(c.name)}</h3><p>${esc(c.role||'')} · ${esc(c.id)}</p></div><span class="status-chip"><i></i>${esc(c.status)}</span></div>
+      <p class="headline">${esc(c.headline||c.summary||'ยังไม่มีข้อมูลสรุป')}</p>
       <p class="card-summary">${esc(c.summary||'')}</p>
-      <div class="tag-list">${(c.strengths||[]).slice(0,4).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
-      <div class="links-title"><b>ผลงานและเอกสาร</b><span>${links.length} ลิงก์</span></div>
-      <div class="work-links">${links.slice(0,4).map(renderLink).join('')||'<span class="link-empty">ยังไม่มีลิงก์ผลงาน</span>'}</div>
-      <div class="card-bottom"><select class="status-select" style="--st:${STATUS_COLORS[c.status]||'var(--st-5)'}" data-status="${esc(c.id)}" aria-label="เปลี่ยนสถานะผู้สมัคร">${statusOptions(c.status)}</select><div style="display:flex;align-items:center;gap:7px">${score?`<span class="score-chip">${score.avg.toFixed(1)}/5</span>`:''}<button class="profile-btn" data-open="${esc(c.id)}">ดู / ประเมิน</button></div></div>
+      <div class="tag-list">${(c.strengths||[]).slice(0,3).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
+      <div class="work-links">${links.slice(0,3).map(renderLink).join('')||'<span class="link-empty">ยังไม่มีลิงก์ผลงาน</span>'}</div>
+      <div class="card-bottom"><div class="card-end"><select class="status-select" style="--st:${stc}" data-status="${esc(c.id)}" aria-label="เปลี่ยนสถานะผู้สมัคร">${statusOptions(c.status)}</select><label class="compare-check"><input type="checkbox" data-compare="${esc(c.id)}" ${state.compare?.has(c.id)?'checked':''}> เทียบ</label></div><div class="card-end">${score?`<span class="score-chip">${score.avg.toFixed(1)}/5</span>`:''}<button class="profile-btn" data-open="${esc(c.id)}">ดู / ประเมิน</button></div></div>
     </article>`;
   }).join('');
   $('emptyState').classList.toggle('hidden',list.length!==0);
@@ -135,6 +134,7 @@ function renderReports() {
   $('reportTable').innerHTML=`<table class="data-table"><thead><tr><th>ผู้สมัคร</th>${RUBRIC.map(r=>`<th>${esc(r.label)}</th>`).join('')}<th>เฉลี่ย</th></tr></thead><tbody>${state.candidates.slice().sort((a,b)=>(a.priority||99)-(b.priority||99)).map(c=>{const score=averageScore(c);return `<tr><td><div class="table-name">${esc(c.name)}</div><div class="table-sub">${esc(c.id)}</div></td>${RUBRIC.map(r=>`<td>${c.evaluation?.[r.key]?`${esc(c.evaluation[r.key])}/5`:'–'}</td>`).join('')}<td><b>${score?score.avg.toFixed(1):'–'}</b></td></tr>`}).join('')}</tbody></table>`;
 }
 function setView(view) {
+  document.body.dataset.view=view;
   state.view=view;
   document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
@@ -302,9 +302,9 @@ $('statusFilter').innerHTML='<option value="">ทุกสถานะ</option>'
 $('statusFilter').addEventListener('change',e=>{state.statusFilter=e.target.value;renderCandidates()});
 $('sortFilter').addEventListener('change',e=>{state.sort=e.target.value;renderCandidates()});
 $('clearFilters').addEventListener('click',()=>{state.search='';state.statusFilter='';state.sort='priority';$('searchInput').value='';$('statusFilter').value='';$('sortFilter').value='priority';renderCandidates()});
-$('exportCsv').addEventListener('click',exportCsv);
-$('backupJson').addEventListener('click',backupJson);
-$('importJson').addEventListener('click',()=>$('restoreFile').click());
+$('exportCsv')?.addEventListener('click',exportCsv);
+$('backupJson')?.addEventListener('click',backupJson);
+$('importJson')?.addEventListener('click',()=>$('restoreFile').click());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-status-go]');if(b)goStatus(b.dataset.statusGo)});
 $('dismissAlert').addEventListener('click',()=>$('privacyAlert').classList.add('dismissed'));
 

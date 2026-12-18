@@ -310,6 +310,70 @@ async function readJson(request) {
   try { return JSON.parse(text || '{}'); } catch { throw new HttpError(400, 'รูปแบบข้อมูล JSON ไม่ถูกต้อง'); }
 }
 
+// นำเข้าผู้สมัครจากไฟล์ CSV ของ Google Form: "เพิ่มใหม่อย่างเดียว" ไม่เขียนทับรายการเดิม และข้ามคนที่อีเมลซ้ำ
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LINK_TYPES = ['portfolio', 'video', 'resume', 'social'];
+function cleanFormLinks(value) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  for (const l of value.slice(0, 10)) {
+    let url = '';
+    try { const u = new URL(String(l?.url ?? '').trim()); if (u.protocol === 'http:' || u.protocol === 'https:') url = u.href; } catch { /* ข้ามลิงก์ที่ไม่ถูกต้อง */ }
+    if (!url) continue;
+    out.push({ type: LINK_TYPES.includes(l?.type) ? l.type : 'portfolio', label: emptyToString(l?.label).slice(0, 60) || 'ลิงก์', url, note: '' });
+  }
+  return out;
+}
+async function importFormApplicants(db, items, dryRun, actor) {
+  const { results = [] } = await db.prepare('SELECT id, email, deleted_at FROM candidates').all();
+  const known = new Map();
+  let maxId = 0;
+  for (const r of results) {
+    maxId = Math.max(maxId, Number(String(r.id).match(/\d+/)?.[0] || 0));
+    const e = String(r.email || '').trim().toLowerCase();
+    if (e && known.get(e) !== 'active') known.set(e, r.deleted_at ? 'trash' : 'active');
+  }
+  const skipped = [];
+  const accepted = [];
+  items.forEach((raw, index) => {
+    const name = emptyToString(raw?.name).trim();
+    const email = emptyToString(raw?.email).trim().toLowerCase();
+    const skip = reason => skipped.push({ index, name: name.slice(0, 60), reason });
+    if (!name) return skip('ไม่มีชื่อ');
+    if (!EMAIL_PATTERN.test(email) || email.length > 120) return skip('อีเมลไม่ถูกต้อง');
+    const seen = known.get(email);
+    if (seen === 'active') return skip('อีเมลซ้ำกับผู้สมัครที่มีอยู่แล้ว');
+    if (seen === 'trash') return skip('อีเมลซ้ำกับรายการในถังขยะ (กู้คืนได้ที่จัดการข้อมูล)');
+    if (seen === 'batch') return skip('อีเมลซ้ำกันในไฟล์เดียวกัน');
+    try {
+      const skills = Array.isArray(raw?.skills) ? raw.skills.slice(0, 30).map(x => emptyToString(x).trim().slice(0, 80)).filter(Boolean) : [];
+      const candidate = normalizeCandidate({
+        name, nickname: emptyToString(raw?.nickname).trim().slice(0, 60), email,
+        education: emptyToString(raw?.education).trim().slice(0, 300),
+        salary_expected: emptyToString(raw?.salary_expected).trim().slice(0, 40),
+        hr_notes: emptyToString(raw?.hr_notes),
+        skills, links: cleanFormLinks(raw?.links)
+      }, `C${String(maxId + accepted.length + 1).padStart(3, '0')}`);
+      known.set(email, 'batch');
+      accepted.push(candidate);
+    } catch (error) { skip(error instanceof HttpError ? error.message : 'ข้อมูลไม่ถูกต้อง'); }
+  });
+  if (!dryRun && accepted.length) {
+    const placeholders = COLUMNS.map(() => '?').join(', ');
+    const statements = accepted.map(c => db.prepare(`INSERT INTO candidates (${COLUMNS.join(', ')}) VALUES (${placeholders})`).bind(...candidateValues(c)));
+    try { for (let i = 0; i < statements.length; i += 25) await db.batch(statements.slice(i, i + 25)); }
+    catch (error) {
+      if (/UNIQUE|constraint/i.test(String(error?.message))) throw new HttpError(409, 'มีคนนำเข้าข้อมูลพร้อมกัน กรุณาลองอีกครั้ง');
+      throw error;
+    }
+    // ประวัติเก็บเฉพาะรหัส ชื่อ และจำนวน ไม่เก็บอีเมลหรือเบอร์โทร
+    const entries = accepted.map(c => ({ id: c.id, name: c.name, action: 'import', detail: 'นำเข้าจาก Google Form', actor }));
+    entries.push({ id: '*', action: 'import', detail: `นำเข้าจาก Google Form เพิ่ม ${accepted.length} รายการ ข้าม ${skipped.length} รายการ`, actor });
+    for (let i = 0; i < entries.length; i += 25) await writeLog(db, entries.slice(i, i + 25));
+  }
+  return { dryRun, created: accepted.length, skipped, ids: dryRun ? [] : accepted.map(c => c.id) };
+}
+
 async function handleApi(request, env) {
   if (!env.DB) return json({ error: 'ยังไม่ได้เชื่อมต่อ Cloudflare D1 กรุณาตรวจสอบ binding DB ใน wrangler.toml' }, 503);
   await ensureReady(env);
@@ -342,6 +406,12 @@ async function handleApi(request, env) {
     for (let i = 0; i < statements.length; i += 25) await db.batch(statements.slice(i, i + 25));
     await writeLog(db, [{ id: '*', action: 'import', detail: `นำเข้า/อัปเดตจากไฟล์สำรอง ${statements.length} รายการ`, actor }]);
     return json({ imported: statements.length });
+  }
+  if (method === 'POST' && path === '/api/import-form') {
+    const body = await readJson(request);
+    const items = Array.isArray(body?.candidates) ? body.candidates : [];
+    if (!items.length || items.length > 200) throw new HttpError(400, 'ไฟล์ต้องมีผู้สมัคร 1–200 รายการต่อครั้ง');
+    return json(await importFormApplicants(db, items, body?.dryRun === true, actor));
   }
   if (method === 'GET' && path === '/api/trash') {
     const { results = [] } = await db.prepare('SELECT * FROM candidates WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC').all();

@@ -4,7 +4,7 @@
   var KEY = 'leken-hr-theme-v1';
   var DEFAULTS = { preset: 'proof', accent: '', radius: 'soft', density: 'normal', fontScale: 'md', marks: true, strip: true, brandName: '', brandTag: '', heroTitle: '', heroSub: '', logo: '' };
   var TEXT = { brandName: 'LEKEN', brandTag: 'People & Talent', heroTitle: 'คัดเลือกจากผลงานจริง ด้วยเกณฑ์เดียวกัน', heroSub: 'จัดการใบสมัคร ติดตามสัมภาษณ์ และเก็บผลประเมินของทีม HR ไว้ในที่เดียว' };
-  var THEME_COLOR = { proof: '#f1f2f4', night: '#0e1014', film: '#e6edf3', kraft: '#cdb691', lavender: '#faf9fd' };
+  var THEME_COLOR = { proof: '#f4f5f8', night: '#0b0e14', film: '#e9f1fa', kraft: '#eee6d8', lavender: '#f3f1fb' };
 
   function luminance(hex) {
     var n = parseInt(hex.slice(1), 16);
@@ -21,7 +21,6 @@
     var name = s.brandName || TEXT.brandName;
     q('brandName').textContent = name;
     q('brandTag').textContent = s.brandTag || TEXT.brandTag;
-    q('crumbBrand').textContent = name + ' Packaging'.slice(0, s.brandName ? 0 : 20);
     q('heroTitle').textContent = s.heroTitle || TEXT.heroTitle;
     q('heroSub').textContent = s.heroSub || TEXT.heroSub;
     var mark = q('brandMark');

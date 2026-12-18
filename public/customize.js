@@ -4,11 +4,11 @@
   var T = window.LekenTheme; if (!T) return;
   var $ = function (id) { return document.getElementById(id); };
   var PRESETS = [
-    { id: 'proof', name: 'ใบพิสูจน์ (ค่าเริ่มต้น)', c: ['#f1f2f4', '#00a0dc', '#e0107f', '#ffd400'] },
-    { id: 'night', name: 'ห้องมืด', c: ['#171a20', '#27b6ee', '#f23a9b', '#ffd92e'] },
-    { id: 'film', name: 'ฟิล์มน้ำเงิน', c: ['#e6edf3', '#1ba3d8', '#d6307f', '#f2c200'] },
-    { id: 'kraft', name: 'กระดาษคราฟต์', c: ['#cdb691', '#0a8fc4', '#c40f6e', '#e8b800'] },
-    { id: 'lavender', name: 'ลาเวนเดอร์ (แบบเดิม)', c: ['#faf9fd', '#a899d9', '#d99c6c', '#ce8fb1'] }
+    { id: 'proof', name: 'สะอาด (ค่าเริ่มต้น)', c: ['#f4f5f8', '#3355ff', '#e0338f', '#f2b800'] },
+    { id: 'night', name: 'มืด', c: ['#151a23', '#7b97ff', '#f45aa8', '#ffd02e'] },
+    { id: 'film', name: 'ฟ้าอ่อน', c: ['#e9f1fa', '#0a6bc0', '#d6307f', '#f2c200'] },
+    { id: 'kraft', name: 'ทราย', c: ['#eee6d8', '#9a4d0f', '#c40f6e', '#e8b800'] },
+    { id: 'lavender', name: 'ม่วงอ่อน (แบบเดิม)', c: ['#f3f1fb', '#6b57d6', '#d98a52', '#cc78a4'] }
   ];
   var saved = T.read();      // ค่าที่บันทึกไว้
   var draft = Object.assign({}, saved);
@@ -35,7 +35,7 @@
       var key = seg.dataset.seg;
       seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(draft[key] === b.dataset.val)); });
     });
-    $('optStrip').checked = !!draft.strip; $('optMarks').checked = !!draft.marks;
+    $('optStrip').checked = !!draft.strip;
     $('fldBrandName').value = draft.brandName; $('fldBrandTag').value = draft.brandTag;
     $('fldHeroTitle').value = draft.heroTitle; $('fldHeroSub').value = draft.heroSub;
     var has = /^#[0-9a-f]{6}$/i.test(draft.accent || '');
@@ -102,7 +102,6 @@
     seg.addEventListener('click', function (e) { var b = e.target.closest('button[data-val]'); if (!b) return; draft[seg.dataset.seg] = b.dataset.val; syncControls(); live(); });
   });
   $('optStrip').addEventListener('change', function (e) { draft.strip = e.target.checked; live(); });
-  $('optMarks').addEventListener('change', function (e) { draft.marks = e.target.checked; live(); });
   $('accentInput').addEventListener('input', function (e) { draft.accent = e.target.value; $('accentLabel').textContent = e.target.value.toUpperCase(); live(); });
   $('accentReset').addEventListener('click', function () { draft.accent = ''; syncControls(); live(); });
   [['fldBrandName', 'brandName'], ['fldBrandTag', 'brandTag'], ['fldHeroTitle', 'heroTitle'], ['fldHeroSub', 'heroSub']].forEach(function (p) {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f1f2f4">
+  <meta name="theme-color" content="#f4f5f8">
   <meta name="description" content="LEKEN Packaging HR applicant management">
   <title>LEKEN HR | Applicant Management</title>
   <meta name="robots" content="noindex, nofollow">
@@ -12,55 +12,49 @@
   <link rel="stylesheet" href="/app.css">
   <script src="/theme.js"></script>
 </head>
-<body>
+<body data-view="dashboard">
   <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#dashboard" aria-label="หน้าภาพรวม"><span class="brand-mark" id="brandMark">L</span><span class="brand-words"><b id="brandName">LEKEN</b><small id="brandTag">People &amp; Talent</small></span></a>
-      <div class="side-label">เมนู</div>
       <nav class="nav-list" aria-label="เมนูหลัก">
-        <button class="nav-item active" data-view="dashboard"><span class="nav-ico">▦</span><span>ภาพรวม</span></button>
-        <button class="nav-item" data-view="candidates"><span class="nav-ico">♙</span><span>ผู้สมัครทั้งหมด</span><span class="nav-count" id="navCount">8</span></button>
-        <button class="nav-item" data-view="board"><span class="nav-ico">▥</span><span>บอร์ดสถานะ</span></button>
-        <button class="nav-item" data-view="interviews"><span class="nav-ico">▤</span><span>สัมภาษณ์และทดสอบ</span></button>
-        <button class="nav-item" data-view="reports"><span class="nav-ico">◷</span><span>สรุปการประเมิน</span></button>
-        <button class="nav-item" data-view="data"><span class="nav-ico">⚙</span><span>จัดการข้อมูล</span><span class="nav-count hidden" id="trashCount">0</span></button>
+        <button class="nav-item active" data-view="dashboard"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span>ภาพรวม</span></button>
+        <button class="nav-item" data-view="candidates"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg></span><span>ผู้สมัครทั้งหมด</span><span class="nav-count" id="navCount">8</span></button>
+        <button class="nav-item" data-view="board"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="4" height="8" rx="1.5"/></svg></span><span>บอร์ดสถานะ</span></button>
+        <button class="nav-item" data-view="interviews"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/></svg></span><span>สัมภาษณ์และทดสอบ</span></button>
+        <button class="nav-item" data-view="reports"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>สรุปการประเมิน</span></button>
+        <button class="nav-item" data-view="data"><span class="nav-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span>จัดการข้อมูล</span><span class="nav-count hidden" id="trashCount">0</span></button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="side-label">ระบบ</div>
         <div class="connection-card"><span class="connection-dot" id="connectionDot"></span><div><b id="connectionTitle">กำลังเชื่อมต่อ...</b><small id="connectionSub">ตรวจสอบฐานข้อมูล</small></div></div>
-        <div class="sidebar-foot">ระบบจัดการผู้สมัคร<br>ฝ่ายบุคคล</div>
       </div>
     </aside>
 
     <main class="main" id="main-content" tabindex="-1">
       <header class="topbar">
         <button class="mobile-menu" id="mobileMenu" aria-label="เปิดเมนู">☰</button>
-        <div class="top-title"><div class="eyebrow"><span id="crumbBrand">LEKEN Packaging</span><span class="sep">/</span>ฝ่ายบุคคล</div><h1 id="pageTitle">ภาพรวมผู้สมัคร</h1></div>
+        <div class="top-title"><h1 id="pageTitle">ภาพรวมผู้สมัคร</h1></div>
         <div class="top-actions">
           <button class="btn btn-soft" id="openTheme" aria-label="ปรับแต่งหน้าตา"><span>ปรับแต่ง</span></button>
-          <button class="btn btn-soft" id="exportCsv">↓ <span>Export CSV</span></button>
-          <button class="btn btn-soft" id="backupJson">↓ สำรองข้อมูล</button>
-          <button class="btn btn-soft" id="importJson">↑ นำเข้าข้อมูล</button>
           <button class="btn btn-primary" id="addCandidate" aria-label="เพิ่มผู้สมัคร">＋ เพิ่มผู้สมัคร</button>
         </div>
       </header>
 
-      <section class="privacy-alert" id="privacyAlert"><span class="alert-icon">!</span><div><b>ข้อมูลผู้สมัครเป็นข้อมูลส่วนบุคคล</b><p>ระบบนี้ไม่มี Login ผู้ที่มีลิงก์เว็บนี้จะดูและแก้ไขข้อมูลได้ จึงไม่ควรส่งลิงก์ให้บุคคลภายนอก หากต้องการจำกัดเฉพาะ IP ของสำนักงาน ดูวิธีตั้งค่า (ไม่บังคับ) ในคู่มือ</p></div><button id="dismissAlert" aria-label="ปิดคำเตือน">×</button></section>
+      <section class="privacy-alert" id="privacyAlert"><div><b>ข้อมูลผู้สมัครเป็นข้อมูลส่วนบุคคล</b><p>ระบบนี้ไม่มี Login ผู้ที่มีลิงก์เว็บนี้จะดูและแก้ไขข้อมูลได้ จึงไม่ควรส่งลิงก์ให้บุคคลภายนอก หากต้องการจำกัดเฉพาะ IP ของสำนักงาน ดูวิธีตั้งค่า (ไม่บังคับ) ในคู่มือ</p></div><button id="dismissAlert" aria-label="ปิดคำเตือน">×</button></section>
 
       <section class="view active" id="view-dashboard">
         <div class="hero-panel">
           <div class="hero-copy"><h2 id="heroTitle">คัดเลือกจากผลงานจริง ด้วยเกณฑ์เดียวกัน</h2><p id="heroSub">จัดการใบสมัคร ติดตามสัมภาษณ์ และเก็บผลประเมินของทีม HR ไว้ในที่เดียว</p></div>
-          <p class="press-caption">ผู้สมัครในระบบ <b id="heroTotal">08</b> คน · กดที่แถบสีเพื่อดูเฉพาะขั้นตอนนั้น</p>
+          <p class="press-caption"><b id="heroTotal">8</b><span>ผู้สมัครในระบบ · กดที่สถานะเพื่อดูรายชื่อ</span></p>
           <div class="press-strip" id="pressStrip" role="group" aria-label="สัดส่วนผู้สมัครในแต่ละสถานะ"></div>
           <div class="press-legend" id="pressLegend"></div>
+          <div class="stats-grid" id="statsGrid"></div>
         </div>
-        <div class="stats-grid" id="statsGrid"></div>
         <div class="dashboard-grid">
-          <section class="panel"><div class="panel-heading"><div><h2>สิ่งที่ต้องติดตาม</h2><p>นัดสัมภาษณ์ที่ใกล้ถึงหรือเลยกำหนด และผู้สมัครที่ค้างในขั้นตอนนานเกินไป</p></div></div><div id="actionList" class="action-list"></div></section>
-          <section class="panel"><div class="panel-heading"><div><h2>กิจกรรมล่าสุด</h2><p>การเปลี่ยนแปลงข้อมูลผู้สมัครโดยทีม HR</p></div></div><div id="activityFeed" class="activity-list"></div></section>
+          <section class="panel focus-panel"><div class="panel-heading"><div><h2>สิ่งที่ต้องติดตาม</h2><p>นัดที่ใกล้ถึงหรือเลยกำหนด และผู้สมัครที่ค้างขั้นตอนนาน</p></div></div><div id="actionList" class="action-list"></div></section>
+          <section class="panel"><div class="panel-heading"><div><h2>กิจกรรมล่าสุด</h2></div></div><div id="activityFeed" class="activity-list"></div></section>
         </div>
-        <section class="panel queue-panel"><div class="panel-heading"><div><h2>ลำดับที่แนะนำให้เปิดดูผลงาน</h2><p>เรียงตามความชัดเจนของหลักฐานประสบการณ์ที่ระบุ ไม่ใช่คะแนนตัดสินการจ้างงาน</p></div><button class="text-link" data-go="candidates">ดูทั้งหมด</button></div><div class="queue-list" id="queueList"></div></section>
+        <section class="panel queue-panel"><div class="panel-heading"><div><h2>ลำดับที่แนะนำให้เปิดดูผลงาน</h2><p>เรียงตามความชัดเจนของหลักฐานประสบการณ์ ไม่ใช่คะแนนตัดสินการจ้างงาน</p></div><button class="text-link" data-go="candidates">ดูทั้งหมด</button></div><div class="queue-list" id="queueList"></div></section>
       </section>
 
       <section class="view" id="view-candidates">
@@ -90,7 +84,7 @@
         <div class="section-intro"><div><h2>จัดการข้อมูล</h2><p>สำรอง ส่งออก กู้คืนข้อมูลที่ลบ และทบทวนข้อมูลส่วนบุคคลที่เก็บไว้นาน</p></div></div>
         <div class="data-grid">
           <section class="panel"><div class="panel-heading"><div><h2>ชื่อผู้ใช้งานในประวัติ</h2><p>ระบบไม่มี Login จึงใช้ชื่อที่พิมพ์เองบันทึกว่าใครแก้ข้อมูล (เก็บในเบราว์เซอร์นี้ ไม่ใช่การยืนยันตัวตน)</p></div></div><label class="actor-field"><input id="actorName" maxlength="40" placeholder="เช่น คุณแพรว HR" autocomplete="name"></label></section>
-          <section class="panel"><div class="panel-heading"><div><h2>สำรองและส่งออก</h2><p>ควรสำรองเป็นประจำ และเก็บไฟล์ในที่ปลอดภัย ไม่ส่งต่อให้บุคคลภายนอก</p></div></div><div class="btn-row"><button class="btn btn-soft" id="exportCsv2">↓ Export CSV</button><button class="btn btn-soft" id="backupJson2">↓ สำรองข้อมูล (JSON)</button><button class="btn btn-soft" id="importJson2">↑ นำเข้าข้อมูล</button></div></section>
+          <section class="panel"><div class="panel-heading"><div><h2>สำรองและส่งออก</h2><p>ควรสำรองเป็นประจำ และเก็บไฟล์ในที่ปลอดภัย ไม่ส่งต่อให้บุคคลภายนอก</p></div></div><div class="btn-row"><button class="btn btn-soft" id="exportCsv2">↓ Export CSV</button><button class="btn btn-soft" id="backupJson2">↓ สำรองข้อมูล (JSON)</button><button class="btn btn-soft" id="importJson2">↑ นำเข้าข้อมูล</button><button class="btn btn-soft" id="importFormCsv">↑ นำเข้าจาก Google Form (CSV)</button></div></section>
         </div>
         <section class="panel"><div class="panel-heading"><div><h2>ถังขยะ <span class="count-pill" id="trashTotal">0</span></h2><p>ผู้สมัครที่ลบแล้วจะอยู่ที่นี่ กู้คืนได้ ลบถาวรจะลบข้อมูลและประวัติของรายนั้นทั้งหมด</p></div></div><div id="trashList" class="trash-list"></div></section>
         <section class="panel"><div class="panel-heading"><div><h2>ทบทวนข้อมูลที่เก็บมานาน</h2><p>ผู้สมัครที่สถานะ “ไม่ผ่าน” หรือ “สำรอง” ที่ไม่มีการอัปเดตเกิน <b id="retentionDays">180</b> วัน ควรทบทวนว่ายังจำเป็นต้องเก็บหรือไม่ ตามนโยบายบริษัทและ พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล (ระบบนี้ไม่ใช่คำแนะนำทางกฎหมาย)</p></div></div><div id="retentionList" class="trash-list"></div></section>
@@ -120,6 +114,7 @@
   </div><div class="dialog-actions"><button type="button" class="btn btn-soft" id="cancelEditor">ยกเลิก</button><button type="submit" class="btn btn-primary">บันทึกข้อมูลผู้สมัคร</button></div></form></dialog>
 
   <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  <input type="file" id="formCsvFile" accept=".csv,text/csv" hidden>
   <dialog id="themeDialog" class="app-dialog theme-dialog" aria-labelledby="themeTitle">
     <div class="dialog-head"><div><h2 id="themeTitle">ปรับแต่งหน้าตา</h2><div class="muted">เห็นผลทันทีขณะเลือก กด “บันทึกให้ทุกคน” เมื่อพอใจ ทีม HR ทุกคนจะเห็นหน้าตาเดียวกัน</div></div><button class="icon-btn" id="closeTheme" aria-label="ปิด">×</button></div>
     <div class="theme-body">
@@ -130,7 +125,7 @@
         <div><p class="hint" id="lblDensity">ระยะห่างในการ์ดและแผง</p><div class="seg" role="group" aria-labelledby="lblDensity" data-seg="density"><button type="button" data-val="compact">กระชับ</button><button type="button" data-val="normal">ปกติ</button><button type="button" data-val="roomy">โปร่ง</button></div></div>
         <div><p class="hint" id="lblFs">ขนาดตัวอักษร</p><div class="seg" role="group" aria-labelledby="lblFs" data-seg="fontScale"><button type="button" data-val="sm">เล็ก</button><button type="button" data-val="md">กลาง</button><button type="button" data-val="lg">ใหญ่</button></div></div>
       </div></section>
-      <section><h3>ลวดลายงานพิมพ์</h3><div class="opt-grid"><label class="check"><input type="checkbox" id="optStrip"> แถบสีสถานะบนหน้าภาพรวม</label><label class="check"><input type="checkbox" id="optMarks"> เครื่องหมายตัดตกและเป้าลงทะเบียน</label></div></section>
+      <section><h3>หน้าภาพรวม</h3><label class="check"><input type="checkbox" id="optStrip"> แสดงแถบสีสถานะ</label></section>
       <section><h3>แบรนด์และข้อความ</h3><div class="opt-grid">
         <label class="field">ชื่อบริษัท<input type="text" id="fldBrandName" maxlength="24" placeholder="LEKEN"></label>
         <label class="field">คำอธิบายใต้ชื่อ<input type="text" id="fldBrandTag" maxlength="32" placeholder="People &amp; Talent"></label>
@@ -146,6 +141,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/app.js" defer></script>
   <script src="/features.js" defer></script>
+  <script src="/formimport.js" defer></script>
   <script src="/customize.js" defer></script>
 </body>
 </html>
