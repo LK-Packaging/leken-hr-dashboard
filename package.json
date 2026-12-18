@@ -9,7 +9,8 @@
     "dev:remote": "wrangler dev --remote",
     "deploy": "wrangler deploy",
     "db:export": "wrangler d1 export DB --remote --output=./backup-leken-hr.sql",
-    "build": "node --check src/index.js && node --check public/app.js"
+    "build": "node --check src/index.js && node --check public/app.js",
+    "test": "node --test test/api.test.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.45.0"

@@ -20,11 +20,25 @@ function setConnection(online, detail = '') {
   $('connectionTitle').textContent = online ? 'Cloudflare D1 พร้อมใช้งาน' : 'โหมดในเครื่อง';
   $('connectionSub').textContent = online ? detail || 'บันทึกข้อมูลถาวรบน Cloudflare' : 'บันทึกเฉพาะเบราว์เซอร์นี้';
 }
+function getActor() { try { return localStorage.getItem('leken-hr-actor') || ''; } catch { return ''; } }
 async function request(path, options = {}) {
-  const response = await fetch(path, { cache: 'no-store', ...options, headers: { ...(options.body ? {'content-type':'application/json'} : {}), ...(options.headers || {}) } });
+  const headers = { ...(options.body ? {'content-type':'application/json'} : {}), 'X-Actor': encodeURIComponent(getActor()), ...(options.headers || {}) };
+  const response = await fetch(path, { cache: 'no-store', ...options, headers });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+  if (!response.ok) { const err = new Error(data.error || `HTTP ${response.status}`); err.status = response.status; err.data = data; throw err; }
   return data;
+}
+// ผู้ใช้อื่นแก้ข้อมูลรายเดียวกันไปก่อน (HTTP 409): ดึงข้อมูลล่าสุดเข้าระบบ แต่ไม่ล้างสิ่งที่กำลังพิมพ์ ให้ผู้ใช้ตรวจแล้วกดบันทึกอีกครั้ง
+function handleSaveError(error, id) {
+  if (error?.status === 409 && error.data?.current) {
+    const current = error.data.current;
+    const i = state.candidates.findIndex(c => c.id === (current.id || id));
+    if (i >= 0) Object.assign(state.candidates[i], current);
+    renderAll();
+    showToast('มีคนอื่นแก้ข้อมูลรายนี้ไปก่อน ระบบดึงข้อมูลล่าสุดแล้ว กรุณาตรวจสอบ แล้วกดบันทึกอีกครั้ง', true);
+    return;
+  }
+  showToast(error?.message || 'บันทึกไม่สำเร็จ', true);
 }
 function saveLocal() { localStorage.setItem('leken-hr-candidates-v1', JSON.stringify(state.candidates)); }
 async function init() {
@@ -62,7 +76,7 @@ async function persistDelete(id) {
 }
 function candidateById(id) { return state.candidates.find(c => c.id === id); }
 function statusOptions(selected = '') { return STATUSES.map(s => `<option value="${esc(s)}" ${s===selected?'selected':''}>${esc(s)}</option>`).join(''); }
-function renderAll() { renderDashboard(); renderCandidates(); renderInterviews(); renderReports(); $('navCount').textContent=state.candidates.length; $('candidateTotal').textContent=state.candidates.length; $('heroTotal').textContent=String(state.candidates.length).padStart(2,'0'); }
+function renderAll() { renderDashboard(); renderCandidates(); renderInterviews(); renderReports(); $('navCount').textContent=state.candidates.length; $('candidateTotal').textContent=state.candidates.length; $('heroTotal').textContent=String(state.candidates.length).padStart(2,'0'); if(typeof renderExtras==='function') renderExtras(); }
 function renderDashboard() {
   const list=state.candidates;
   const inInterview=list.filter(c=>['นัดสัมภาษณ์','รอทดสอบงาน'].includes(c.status)).length;
@@ -93,7 +107,7 @@ function renderCandidates() {
   $('candidateGrid').innerHTML=list.map(c=>{
     const score=averageScore(c); const links=(c.links||[]).filter(l=>safeHttpUrl(l.url));
     return `<article class="candidate-card">
-      <div class="card-top"><span class="candidate-id">${esc(c.id)}</span><span class="priority-label">ลำดับตรวจ ${Number(c.priority||99)}</span></div>
+      <div class="card-top"><span class="candidate-id">${esc(c.id)}</span><label class="compare-check"><input type="checkbox" data-compare="${esc(c.id)}" ${state.compare?.has(c.id)?'checked':''}> เทียบ</label><span class="priority-label">ลำดับตรวจ ${Number(c.priority||99)}</span></div>
       <div class="person-row"><div class="avatar">${esc(initials(c.name))}</div><div class="person-info"><h3>${esc(c.name)}</h3><p>${esc(c.role||'')}</p></div></div>
       <div class="headline-box"><small>จุดเด่นจากข้อมูลใบสมัคร</small><strong>${esc(c.headline||c.summary||'ยังไม่มีข้อมูลสรุป')}</strong></div>
       <p class="card-summary">${esc(c.summary||'')}</p>
@@ -107,7 +121,7 @@ function renderCandidates() {
 }
 function renderInterviews() {
   const list=[...state.candidates].sort((a,b)=>String(a.interview_date||'9999').localeCompare(String(b.interview_date||'9999')));
-  $('interviewList').innerHTML=`<table class="data-table"><thead><tr><th>ผู้สมัคร</th><th>สถานะ</th><th>วันนัด</th><th>ผลทดสอบ / บันทึก</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td><div class="table-name">${esc(c.name)}</div><div class="table-sub">${esc(c.id)} · ${esc(c.role)}</div></td><td><span style="color:${STATUS_COLORS[c.status]||'#777'}">●</span> ${esc(c.status)}</td><td>${c.interview_date?esc(c.interview_date):'<span class="small-muted">ยังไม่กำหนด</span>'}</td><td>${esc((c.test_notes||c.interview_notes||'').slice(0,90))||'<span class="small-muted">ยังไม่มีบันทึก</span>'}</td><td><button class="queue-action" data-open="${esc(c.id)}">เปิดบันทึก</button></td></tr>`).join('')}</tbody></table>`;
+  $('interviewList').innerHTML=`<table class="data-table"><thead><tr><th>ผู้สมัคร</th><th>สถานะ</th><th>วันนัด</th><th>ผลทดสอบ / บันทึก</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td><div class="table-name">${esc(c.name)}</div><div class="table-sub">${esc(c.id)} · ${esc(c.role)}</div></td><td><span style="color:${STATUS_COLORS[c.status]||'#777'}">●</span> ${esc(c.status)}</td><td>${c.interview_date?esc(c.interview_date):'<span class="small-muted">ยังไม่กำหนด</span>'}</td><td>${esc((c.test_notes||c.interview_notes||'').slice(0,90))||'<span class="small-muted">ยังไม่มีบันทึก</span>'}</td><td class="row-actions"><button class="queue-action" data-open="${esc(c.id)}">เปิดบันทึก</button>${c.interview_date?`<button class="queue-action" data-ics="${esc(c.id)}" aria-label="เพิ่มนัดของ ${esc(c.name)} ลงปฏิทิน">+ ปฏิทิน</button>`:''}</td></tr>`).join('')}</tbody></table>`;
 }
 function renderReports() {
   $('reportTable').innerHTML=`<table class="data-table"><thead><tr><th>ผู้สมัคร</th>${RUBRIC.map(r=>`<th>${esc(r.label)}</th>`).join('')}<th>เฉลี่ย</th></tr></thead><tbody>${state.candidates.slice().sort((a,b)=>(a.priority||99)-(b.priority||99)).map(c=>{const score=averageScore(c);return `<tr><td><div class="table-name">${esc(c.name)}</div><div class="table-sub">${esc(c.id)}</div></td>${RUBRIC.map(r=>`<td>${c.evaluation?.[r.key]?`${esc(c.evaluation[r.key])}/5`:'–'}</td>`).join('')}<td><b>${score?score.avg.toFixed(1):'–'}</b></td></tr>`}).join('')}</tbody></table>`;
@@ -116,8 +130,10 @@ function setView(view) {
   state.view=view;
   document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
-  $('pageTitle').textContent=({dashboard:'ภาพรวมผู้สมัคร',candidates:'ผู้สมัครทั้งหมด',interviews:'สัมภาษณ์และทดสอบงาน',reports:'สรุปการประเมิน'})[view]||'LEKEN HR';
+  $('pageTitle').textContent=({dashboard:'ภาพรวมผู้สมัคร',candidates:'ผู้สมัครทั้งหมด',board:'บอร์ดสถานะ',interviews:'สัมภาษณ์และทดสอบงาน',reports:'สรุปการประเมิน',data:'จัดการข้อมูล'})[view]||'LEKEN HR';
+  document.querySelectorAll('.nav-item').forEach(el=>{ if(el.dataset.view===view) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); });
   $('sidebar').classList.remove('open');
+  if(typeof onViewChange==='function') onViewChange(view);
 }
 function openProfile(id, tab='overview') {
   const c=candidateById(id); if(!c)return;
@@ -132,8 +148,8 @@ function renderProfileBody() {
   const c=candidateById(state.selectedId); if(!c)return;
   const links=(c.links||[]).filter(l=>safeHttpUrl(l.url));
   const score=averageScore(c);
-  const top=`<div class="profile-toolbar"><select class="status-select" id="profileStatus">${statusOptions(c.status)}</select><div class="profile-actions"><button class="btn btn-soft" id="editCurrent">แก้ไขข้อมูล</button><button class="danger-btn" id="deleteCurrent">ลบผู้สมัคร</button></div></div>
-    <div class="profile-tabs"><button class="profile-tab ${state.profileTab==='overview'?'active':''}" data-profile-tab="overview">ข้อมูลและผลงาน</button><button class="profile-tab ${state.profileTab==='evaluation'?'active':''}" data-profile-tab="evaluation">ประเมินทักษะ</button><button class="profile-tab ${state.profileTab==='interview'?'active':''}" data-profile-tab="interview">สัมภาษณ์ / ทดสอบ</button></div>`;
+  const top=`<div class="profile-toolbar"><select class="status-select" id="profileStatus">${statusOptions(c.status)}</select><div class="profile-actions"><button class="btn btn-soft" id="printProfile">พิมพ์สรุป</button>${c.interview_date?'<button class="btn btn-soft" id="icsCurrent">+ ปฏิทิน</button>':''}<button class="btn btn-soft" id="editCurrent">แก้ไขข้อมูล</button><button class="danger-btn" id="deleteCurrent">ย้ายไปถังขยะ</button></div></div>
+    <div class="profile-tabs"><button class="profile-tab ${state.profileTab==='overview'?'active':''}" data-profile-tab="overview">ข้อมูลและผลงาน</button><button class="profile-tab ${state.profileTab==='evaluation'?'active':''}" data-profile-tab="evaluation">ประเมินทักษะ</button><button class="profile-tab ${state.profileTab==='interview'?'active':''}" data-profile-tab="interview">สัมภาษณ์ / ทดสอบ</button><button class="profile-tab ${state.profileTab==='history'?'active':''}" data-profile-tab="history">ประวัติ</button></div>`;
   let body='';
   if(state.profileTab==='overview') {
     body=`<div class="profile-content">
@@ -147,10 +163,13 @@ function renderProfileBody() {
     </div>`;
   } else if(state.profileTab==='evaluation') {
     body=`<div class="profile-content"><div class="score-summary"><div><b>คะแนนประเมินเฉลี่ย</b><div class="small-muted">คำนวณจากเกณฑ์ที่ให้คะแนนแล้ว ${score?`${score.count} จาก ${RUBRIC.length} เกณฑ์`:''}</div></div><strong>${score?score.avg.toFixed(1):'–'}<small style="font-size:13px">/5</small></strong></div><div class="score-grid">${RUBRIC.map(r=>`<div class="score-field"><label>${esc(r.label)}</label><p>${esc(r.hint)}</p><select data-score="${r.key}"><option value="">ยังไม่ประเมิน</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(c.evaluation?.[r.key])===n?'selected':''}>${n} / 5</option>`).join('')}</select></div>`).join('')}</div><p class="evaluation-note">เกณฑ์คะแนน: 1 = ต้องพัฒนาอย่างมาก · 3 = ทำได้ตามเกณฑ์ · 5 = แข็งแรงมาก ควรให้คะแนนจากผลงาน แบบทดสอบ หรือคำตอบสัมภาษณ์ที่ตรวจสอบได้เท่านั้น</p><div class="input-group"><label>หมายเหตุประกอบการให้คะแนน</label><textarea id="evaluationNotes" rows="3" placeholder="อธิบายหลักฐานที่ใช้ประเมิน...">${esc(c.hr_notes||'')}</textarea></div><div class="dialog-actions" style="position:static;padding:12px 0 0"><button class="btn btn-primary" id="saveEvaluation">บันทึกผลประเมิน</button></div></div>`;
+  } else if(state.profileTab==='history') {
+    body=`<div class="profile-content" id="historyBox"><div class="small-muted">กำลังโหลดประวัติ...</div></div>`;
   } else {
     body=`<div class="profile-content"><div class="input-group"><label>วันที่ / เวลานัดสัมภาษณ์</label><input id="interviewDate" type="datetime-local" value="${esc(c.interview_date||'')}"></div><div class="input-group"><label>บันทึกผลสัมภาษณ์</label><textarea id="interviewNotes" rows="5" placeholder="บันทึกคำตอบ จุดแข็ง ข้อสังเกต และประเด็นที่ต้องติดตาม...">${esc(c.interview_notes||'')}</textarea></div><div class="input-group"><label>ผลแบบทดสอบงาน</label><textarea id="testNotes" rows="5" placeholder="โจทย์ที่ให้ เวลาในการทำ คุณภาพงาน ความถูกต้อง และข้อเสนอแนะ...">${esc(c.test_notes||'')}</textarea></div><div class="input-group"><label>บันทึกภายใน HR</label><textarea id="hrNotes" rows="3" placeholder="หมายเหตุเพิ่มเติม...">${esc(c.hr_notes||'')}</textarea></div><div class="dialog-actions" style="position:static;padding:12px 0 0"><button class="btn btn-primary" id="saveInterview">บันทึกการสัมภาษณ์และทดสอบ</button></div></div>`;
   }
   $('profileBody').innerHTML=top+body;
+  if(state.profileTab==='history' && typeof loadHistoryTab==='function') loadHistoryTab(c.id);
 }
 function openEditor(candidate = null) {
   $('candidateForm').reset();
@@ -184,36 +203,39 @@ async function handleFormSubmit(event) {
   try {
     const candidate=parseForm();
     const existing=Boolean($('fId').value);
+    const duplicate=!existing&&typeof findDuplicate==='function'?findDuplicate(candidate):null;
+    if(duplicate&&!confirm(`อีเมลหรือเบอร์โทรนี้ตรงกับ ${duplicate.name} (${duplicate.id}) ที่มีอยู่แล้ว ต้องการเพิ่มเป็นผู้สมัครใหม่ซ้ำหรือไม่?`))return;
     const saved=existing?await persistUpdate(candidate.id,candidate):await persistCreate(candidate);
     const index=state.candidates.findIndex(c=>c.id===saved.id);
     if(index>=0)state.candidates[index]=saved;else state.candidates.push(saved);
     $('editorDialog').close(); renderAll(); showToast(existing?'บันทึกการแก้ไขแล้ว':'เพิ่มผู้สมัครแล้ว');
     if(state.selectedId===saved.id&&$('profileDialog').open){$('profileName').textContent=saved.name;renderProfileBody();}
-  } catch(error) { showToast(error.message||'บันทึกไม่สำเร็จ',true); }
+  } catch(error) { handleSaveError(error,$('fId').value); }
 }
 async function changeStatus(id,status) {
   const c=candidateById(id); if(!c)return;
   const updated={...c,status};
   try { const saved=await persistUpdate(id,updated); Object.assign(c,saved); renderAll(); if(state.selectedId===id&&$('profileDialog').open)renderProfileBody(); showToast('อัปเดตสถานะแล้ว'); }
-  catch(error){showToast(error.message,true);renderCandidates();}
+  catch(error){handleSaveError(error,id);renderCandidates();}
 }
 async function saveEvaluation() {
   const c=candidateById(state.selectedId);if(!c)return;
   const evaluation={...(c.evaluation||{})};document.querySelectorAll('[data-score]').forEach(el=>evaluation[el.dataset.score]=el.value?Number(el.value):null);
   const updated={...c,evaluation,hr_notes:$('evaluationNotes').value};
   try { const saved=await persistUpdate(c.id,updated);Object.assign(c,saved);renderAll();renderProfileBody();showToast('บันทึกผลประเมินแล้ว'); }
-  catch(error){showToast(error.message,true);}
+  catch(error){handleSaveError(error,c.id);}
 }
 async function saveInterview() {
   const c=candidateById(state.selectedId);if(!c)return;
   const updated={...c,interview_date:$('interviewDate').value,interview_notes:$('interviewNotes').value,test_notes:$('testNotes').value,hr_notes:$('hrNotes').value};
   try {const saved=await persistUpdate(c.id,updated);Object.assign(c,saved);renderAll();renderProfileBody();showToast('บันทึกข้อมูลสัมภาษณ์แล้ว');}
-  catch(error){showToast(error.message,true);}
+  catch(error){handleSaveError(error,c.id);}
 }
 async function deleteCurrent() {
   const c=candidateById(state.selectedId);if(!c)return;
-  if(!confirm(`ยืนยันลบข้อมูลผู้สมัคร ${c.name} (${c.id})? การลบไม่สามารถย้อนกลับได้`))return;
-  try {await persistDelete(c.id);state.candidates=state.candidates.filter(x=>x.id!==c.id);$('profileDialog').close();renderAll();showToast('ลบข้อมูลผู้สมัครแล้ว');}
+  const msg=state.localMode?`ยืนยันลบข้อมูลผู้สมัคร ${c.name} (${c.id})? โหมดในเครื่องไม่มีถังขยะ การลบไม่สามารถย้อนกลับได้`:`ย้าย ${c.name} (${c.id}) ไปถังขยะ? สามารถกู้คืนได้ที่เมนู “จัดการข้อมูล”`;
+  if(!confirm(msg))return;
+  try {await persistDelete(c.id);state.candidates=state.candidates.filter(x=>x.id!==c.id);$('profileDialog').close();renderAll();showToast(state.localMode?'ลบข้อมูลผู้สมัครแล้ว':'ย้ายไปถังขยะแล้ว');}
   catch(error){showToast(error.message,true);}
 }
 function downloadFile(name,content,type) { const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000); }
@@ -259,6 +281,8 @@ $('profileBody').addEventListener('click',async e=>{
   if(e.target.closest('#deleteCurrent')){await deleteCurrent();return;}
   if(e.target.closest('#saveEvaluation')){await saveEvaluation();return;}
   if(e.target.closest('#saveInterview')){await saveInterview();return;}
+  if(e.target.closest('#printProfile')){printProfile();return;}
+  if(e.target.closest('#icsCurrent')){downloadIcs(state.selectedId);return;}
 });
 $('profileBody').addEventListener('change',e=>{if(e.target.id==='profileStatus')changeStatus(state.selectedId,e.target.value)});
 $('candidateGrid').addEventListener('click',e=>{const open=e.target.closest('[data-open]');if(open)openProfile(open.dataset.open);});

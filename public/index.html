@@ -9,8 +9,10 @@
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/extra.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#dashboard" aria-label="LEKEN HR Dashboard">
@@ -20,8 +22,10 @@
       <nav class="nav-list" aria-label="เมนูหลัก">
         <button class="nav-item active" data-view="dashboard"><span class="nav-ico">▦</span><span>ภาพรวม</span></button>
         <button class="nav-item" data-view="candidates"><span class="nav-ico">♙</span><span>ผู้สมัครทั้งหมด</span><span class="nav-count" id="navCount">8</span></button>
+        <button class="nav-item" data-view="board"><span class="nav-ico">▥</span><span>บอร์ดสถานะ</span></button>
         <button class="nav-item" data-view="interviews"><span class="nav-ico">▤</span><span>สัมภาษณ์และทดสอบ</span></button>
         <button class="nav-item" data-view="reports"><span class="nav-ico">◷</span><span>สรุปการประเมิน</span></button>
+        <button class="nav-item" data-view="data"><span class="nav-ico">⚙</span><span>จัดการข้อมูล</span><span class="nav-count hidden" id="trashCount">0</span></button>
       </nav>
       <div class="sidebar-bottom">
         <div class="side-label">SYSTEM</div>
@@ -30,7 +34,7 @@
       </div>
     </aside>
 
-    <main class="main">
+    <main class="main" id="main-content" tabindex="-1">
       <header class="topbar">
         <button class="mobile-menu" id="mobileMenu" aria-label="เปิดเมนู">☰</button>
         <div class="top-title"><div class="eyebrow">LEKEN PACKAGING <span>/</span> HUMAN RESOURCES</div><h1 id="pageTitle">ภาพรวมผู้สมัคร</h1></div>
@@ -38,7 +42,7 @@
           <button class="btn btn-soft" id="exportCsv">↓ <span>Export CSV</span></button>
           <button class="btn btn-soft" id="backupJson">↓ สำรองข้อมูล</button>
           <button class="btn btn-soft" id="importJson">↑ นำเข้าข้อมูล</button>
-          <button class="btn btn-primary" id="addCandidate">＋ เพิ่มผู้สมัคร</button>
+          <button class="btn btn-primary" id="addCandidate" aria-label="เพิ่มผู้สมัคร">＋ เพิ่มผู้สมัคร</button>
         </div>
       </header>
 
@@ -55,6 +59,10 @@
           <section class="panel queue-panel"><div class="panel-heading"><div><div class="eyebrow">REVIEW QUEUE</div><h2>ลำดับที่แนะนำให้เปิดดูผลงาน</h2><p>เรียงตามความชัดเจนของหลักฐานประสบการณ์ที่ระบุ ไม่ใช่คะแนนตัดสินการจ้างงาน</p></div><button class="text-link" data-go="candidates">ดูทั้งหมด →</button></div><div class="queue-list" id="queueList"></div></section>
           <section class="panel status-panel"><div class="panel-heading"><div><div class="eyebrow">HIRING PIPELINE</div><h2>สถานะการคัดเลือก</h2><p>ภาพรวมการดำเนินงานของ HR</p></div></div><div class="status-list" id="statusList"></div><div class="panel-tip"><b>แนวทาง:</b> ให้คะแนนหลังตรวจผลงานหรือสัมภาษณ์แล้วเท่านั้น ระบบจะไม่สร้างคะแนนให้อัตโนมัติ</div></section>
         </div>
+        <div class="dashboard-grid extras-grid">
+          <section class="panel"><div class="panel-heading"><div><div class="eyebrow">ACTION CENTER</div><h2>สิ่งที่ต้องติดตาม</h2><p>นัดสัมภาษณ์ที่ใกล้ถึงหรือเลยกำหนด และผู้สมัครที่ค้างในขั้นตอนนานเกินไป</p></div></div><div id="actionList" class="action-list"></div></section>
+          <section class="panel"><div class="panel-heading"><div><div class="eyebrow">ACTIVITY</div><h2>กิจกรรมล่าสุด</h2><p>การเปลี่ยนแปลงข้อมูลผู้สมัครโดยทีม HR</p></div></div><div id="activityFeed" class="activity-list"></div></section>
+        </div>
       </section>
 
       <section class="view" id="view-candidates">
@@ -64,9 +72,14 @@
         <div class="empty-state hidden" id="emptyState"><div class="empty-icon">⌕</div><b>ไม่พบผู้สมัคร</b><p>ลองเปลี่ยนคำค้นหาหรือตัวกรอง</p></div>
       </section>
 
+      <section class="view" id="view-board">
+        <div class="section-intro"><div><div class="eyebrow">PIPELINE BOARD</div><h2>บอร์ดสถานะ</h2><p>ลากการ์ดไปวางในคอลัมน์เพื่อเปลี่ยนสถานะ หรือใช้เมนูในการ์ด (ใช้บนมือถือ/คีย์บอร์ดได้)</p></div></div>
+        <div class="board-columns" id="boardColumns"></div>
+      </section>
+
       <section class="view" id="view-interviews">
         <div class="section-intro"><div><div class="eyebrow">INTERVIEW & SKILL TEST</div><h2>สัมภาษณ์และทดสอบงาน</h2><p>บันทึกวันนัด ผลสัมภาษณ์ และผลแบบทดสอบไว้ในโปรไฟล์ผู้สมัคร</p></div></div>
-        <div class="panel"><div class="panel-heading"><div><h2>รายการที่ต้องติดตาม</h2><p>ผู้สมัครที่อยู่ในขั้นสัมภาษณ์ ทดสอบงาน หรือผ่านการคัดเลือก</p></div></div><div id="interviewList" class="table-wrap"></div></div>
+        <div class="panel"><div class="panel-heading"><div><h2>รายการที่ต้องติดตาม</h2><p>ผู้สมัครทั้งหมด เรียงตามวันนัด (รายที่ยังไม่มีวันนัดอยู่ท้ายสุด) กดปุ่มปฏิทินเพื่อเพิ่มนัดลง Google Calendar / Outlook / Apple Calendar</p></div></div><div id="interviewList" class="table-wrap"></div></div>
       </section>
 
       <section class="view" id="view-reports">
@@ -75,7 +88,18 @@
         <div class="panel criteria-panel"><div class="panel-heading"><div><h2>เกณฑ์กลางสำหรับ Junior Graphic Designer</h2><p>แนะนำให้ใช้เกณฑ์เดียวกันกับผู้สมัครทุกคน</p></div></div><div class="criteria-grid"><div><b>01 · งานกราฟิก</b><p>Layout, Typography, สี, ความถูกต้องและคุณภาพไฟล์</p></div><div><b>02 · งานพิมพ์</b><p>ขนาดจริง, ระยะตัดตก, สี, การเตรียมไฟล์ส่งผลิต</p></div><div><b>03 · บรรจุภัณฑ์</b><p>การจัดวางบนซอง/กล่อง/ฉลาก และข้อจำกัดการผลิต</p></div><div><b>04 · การสื่อสาร</b><p>รับ Brief, อธิบายแนวคิด, รับ Feedback และประสานงาน</p></div><div><b>05 · การเรียนรู้</b><p>แก้ปัญหา ปรับตัว และพัฒนางานตามข้อเสนอแนะ</p></div></div></div>
       </section>
 
-      <footer class="app-footer"><span>LEKEN HR MANAGEMENT</span><span>ข้อมูลเริ่มต้นจากอีเมลสมัครงานที่ตรวจสอบ · ลำดับรีวิวไม่ใช่ผลการจ้างงาน</span></footer>
+      <section class="view" id="view-data">
+        <div class="section-intro"><div><div class="eyebrow">DATA MANAGEMENT</div><h2>จัดการข้อมูล</h2><p>สำรอง ส่งออก กู้คืนข้อมูลที่ลบ และทบทวนข้อมูลส่วนบุคคลที่เก็บไว้นาน</p></div></div>
+        <div class="data-grid">
+          <section class="panel"><div class="panel-heading"><div><div class="eyebrow">YOUR NAME</div><h2>ชื่อผู้ใช้งานในประวัติ</h2><p>ระบบไม่มี Login จึงใช้ชื่อที่พิมพ์เองบันทึกว่าใครแก้ข้อมูล (เก็บในเบราว์เซอร์นี้ ไม่ใช่การยืนยันตัวตน)</p></div></div><label class="actor-field"><input id="actorName" maxlength="40" placeholder="เช่น คุณแพรว HR" autocomplete="name"></label></section>
+          <section class="panel"><div class="panel-heading"><div><div class="eyebrow">BACKUP</div><h2>สำรองและส่งออก</h2><p>ควรสำรองเป็นประจำ และเก็บไฟล์ในที่ปลอดภัย ไม่ส่งต่อให้บุคคลภายนอก</p></div></div><div class="btn-row"><button class="btn btn-soft" id="exportCsv2">↓ Export CSV</button><button class="btn btn-soft" id="backupJson2">↓ สำรองข้อมูล (JSON)</button><button class="btn btn-soft" id="importJson2">↑ นำเข้าข้อมูล</button></div></section>
+        </div>
+        <section class="panel"><div class="panel-heading"><div><div class="eyebrow">TRASH</div><h2>ถังขยะ <span class="count-pill" id="trashTotal">0</span></h2><p>ผู้สมัครที่ลบแล้วจะอยู่ที่นี่ กู้คืนได้ ลบถาวรจะลบข้อมูลและประวัติของรายนั้นทั้งหมด</p></div></div><div id="trashList" class="trash-list"></div></section>
+        <section class="panel"><div class="panel-heading"><div><div class="eyebrow">DATA REVIEW</div><h2>ทบทวนข้อมูลที่เก็บมานาน</h2><p>ผู้สมัครที่สถานะ “ไม่ผ่าน” หรือ “สำรอง” ที่ไม่มีการอัปเดตเกิน <b id="retentionDays">180</b> วัน ควรทบทวนว่ายังจำเป็นต้องเก็บหรือไม่ ตามนโยบายบริษัทและ พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล (ระบบนี้ไม่ใช่คำแนะนำทางกฎหมาย)</p></div></div><div id="retentionList" class="trash-list"></div></section>
+        <section class="panel panel-note"><b>กู้คืนฐานข้อมูลย้อนหลัง:</b> Cloudflare D1 มีฟีเจอร์ Time Travel ย้อนฐานข้อมูลกลับไปยังเวลาก่อนหน้าได้ภายในช่วงที่ Cloudflare กำหนด ใช้เป็นแผนสำรองกรณีข้อมูลเสียหายจริง (ดูเอกสาร <code>wrangler d1 time-travel</code>) ส่วนการลบผู้สมัครรายคนให้ใช้ถังขยะด้านบน</section>
+      </section>
+
+      <footer class="app-footer"><span>LEKEN HR MANAGEMENT</span><span>ลำดับรีวิวไม่ใช่ผลการจ้างงาน · ใช้ข้อมูลเท่าที่มีหลักฐานเท่านั้น</span></footer>
     </main>
   </div>
 
@@ -98,7 +122,10 @@
   </div><div class="dialog-actions"><button type="button" class="btn btn-soft" id="cancelEditor">ยกเลิก</button><button type="submit" class="btn btn-primary">บันทึกข้อมูลผู้สมัคร</button></div></form></dialog>
 
   <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  <div class="compare-bar hidden" id="compareBar" role="region" aria-label="เปรียบเทียบผู้สมัคร"><span>เลือกเทียบแล้ว <b id="compareCount">0</b>/3 คน</span><button class="btn btn-primary" id="openCompare">เปรียบเทียบ</button><button class="btn btn-soft" id="clearCompare">ล้าง</button></div>
+  <dialog id="compareDialog" class="app-dialog profile-dialog" aria-labelledby="compareTitle"><div class="dialog-head"><div><div class="eyebrow">SIDE BY SIDE</div><h2 id="compareTitle">เปรียบเทียบผู้สมัคร</h2><div class="muted">ไฮไลต์เฉพาะคะแนนที่ HR บันทึกไว้ ระบบไม่จัดอันดับหรือชี้ว่าใครควรได้รับเลือก</div></div><button class="icon-btn" id="closeCompare" aria-label="ปิด">×</button></div><div id="compareBody" class="compare-body"></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/app.js" defer></script>
+  <script src="/features.js" defer></script>
 </body>
 </html>
